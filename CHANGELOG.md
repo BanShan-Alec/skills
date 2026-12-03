@@ -1,5 +1,21 @@
 # mattpocock-skills
 
+## 1.4.0
+
+### Minor Changes
+
+- [`7b9781f`](https://github.com/BanShan-Alec/skills/commit/7b9781f) - `code-review` 升级为最多 4 个并行子代理的只读双轴审查：在原有 `Standards` 与 `Spec` 隔离体系下，为工程质量侧补齐 `Code Reuse`（diff 重复逻辑与跨仓库已有工具函数复用检索）和 `Efficiency`（冗余分配、未批处理循环、N+1 I/O、遗漏并发与多余重渲染），在 `## Standards` 内部合并去重并过滤低价值误报，同时保留 `## Standards` 与 `## Spec` 严格分离；Diff 入口同步为 `git diff --merge-base <fixed-point>` 与 `git ls-files --others --exclude-standard`，覆盖工作区未提交修改及未追踪文件。同步更新 `docs/engineering/code-review.md`、`ask-matt` 与各级 `README.md`。
+
+- Add `brainstorming`, a user-invoked Matt-flow front door. It explores intent in conversation, hands the decision tree to `grilling`, records terms and ADRs through `domain-modeling` when they qualify, and hands off to `to-spec` and `to-tickets`. It writes no design or plan files and has no visual companion; runnable visual questions go through `prototype`.
+
+### Patch Changes
+
+- `ask-matt` now routes a vague idea to `brainstorming` before the spec flow and draws the line between `brainstorming`, `grill-me`, and `grill-with-docs` by whether a design already exists, whether there is a working directory, and whether you want a paper trail.
+
+- `grilling` is now model-only: `user-invocable: false` hides it from the `/` menu in Claude Code while the model can still call it through the Skill tool. Use `grill-me` or `grill-with-docs` as the user-facing entry points.
+
+- `implement-spec` now uses a fresh implementer subagent for each ticket and for the code-review fixes, instead of reusing an earlier implementer.
+
 ## 1.3.2
 
 ### Patch Changes
