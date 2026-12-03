@@ -258,7 +258,7 @@ npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin,
 - **[tdd](./skills/engineering/tdd/SKILL.md)**：测试驱动开发，red-green-refactor 循环。一次一个纵向切片地构建功能或修 bug。
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型：对照 glossary 挑战术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律和词汇：大量行为藏在小接口后面，放在干净的 seam 上，通过接口可测试。
-- **[code-review](./skills/engineering/code-review/SKILL.md)**：从固定点开始对 diff 做双轴 review：**Standards**（是否遵守 repo 编码规范，以及 Fowler smell 基线？）和 **Spec**（是否忠实实现来源 issue/spec？），用并行 subagent 运行，互不污染。
+- **[code-review](./skills/engineering/code-review/SKILL.md)**：从固定点开始对改动（含未提交与未追踪文件）做只读双轴 review：**Standards**（并行检查编码规范与 Fowler smell 基线、跨仓库代码复用、性能效率，并在轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec？），最多 4 个并行 subagent 互不污染。
 - **[pr](./skills/engineering/pr/SKILL.md)**：Pull Request 正文应该长什么样：用最小的可视化摘要说清改动，附上改动前后可工作的证据，并给出 merge 风险判断（单向门/双向门，加上 blast radius）。
 - **[wizard](./skills/engineering/wizard/SKILL.md)**：生成交互式 bash 向导，带人完成只有人能做的步骤：配置基础设施、设置凭据或 CI secret、走陌生的第三方后台、做一次性迁移或切换。
 

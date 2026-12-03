@@ -1,15 +1,18 @@
 ---
 name: code-review
 description: >-
-  [matt] 从指定提交、分支或基线开始审查改动：一条线对照项目编码规范，一条线对照需求/规格，并行给出两份评审结果。适合评审分支、PR 或进行中的改动。
+  [matt] 从指定提交、分支或基线开始只读审查改动：工程侧并行检查编码规范与结构质量、跨仓库代码复用、性能效率，需求侧并行核对规格实现，互不污染并按双轴输出评审结果。适合评审分支、PR 或进行中的改动。
 ---
 
-Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
+Two-axis, read-only review of the changes since a fixed point the user supplies:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
+- **Standards** (engineering quality, gathered from three parallel sub-agents):
+  - **Quality**: does the code follow this repo's documented coding standards, Fowler's code smell baseline, and sound structural clarity?
+  - **Reuse**: does the diff duplicate logic or reimplement existing repo helpers and utilities?
+  - **Efficiency**: does the diff introduce unnecessary allocations, redundant work, unbatched loops, N+1 I/O, missed concurrency, or redundant UI re-renders?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+All sub-agents run **in parallel** with a fresh context window so they don't pollute each other's reasoning, then this skill aggregates their findings without editing any files.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -19,9 +22,9 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff (including untracked files) is non-empty. A bad ref or empty diff should fail here, not inside parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -34,12 +37,13 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or `CLAUDE.md` exists, include it on the list.
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+On top of whatever the repo documents, the Standards axis carries the **smell baseline** below (Fowler, _Refactoring_, ch.3) plus the Reuse and Efficiency heuristics. Three rules bind all engineering-side sub-agents:
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+- **The repo overrides.** A documented repo standard always wins over any smell, reuse, or efficiency heuristic; where the repo endorses a pattern, suppress the finding.
+- **Always a judgement call.** Baseline smells, reuse suggestions, and efficiency findings are labelled heuristics ("possible Feature Envy"), never hard violations.
+- **Skip tooling and low-value noise.** Skip anything linters, formatters, or typecheckers already enforce, and omit speculative nitpicks or false positives.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
 
@@ -56,19 +60,29 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn parallel sub-agents
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue all applicable sub-agent calls together, in the foreground (the three Standards sub-agents always; the Spec sub-agent when a spec source exists), then aggregate the reports they return.
 
-**Standards sub-agent prompt** should include:
+**Standards (Quality) sub-agent prompt** should include:
 
-- The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese). Under 400 words."
+- Both diff commands (`git diff --merge-base <fixed-point>` and `git ls-files --others --exclude-standard`) and the commit list.
+- The list of standards-source files found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell or structural clarity issue (unnecessary deep nesting, poor function decomposition, leaky abstractions) you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but smells and clarity issues are always judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces and omit trivial nitpicks or false positives. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese). Under 400 words."
+
+**Code Reuse sub-agent prompt** should include:
+
+- Both diff commands and the commit list, plus the list of standards-source files found in step 3.
+- The brief: "Review the diff for (a) duplicated logic or repeated patterns across hunks/files in the change, and (b) existing utilities, helpers, or components already in the repository that the diff reimplemented and should reuse instead. For every finding, quote the diff hunk and cite either the exact existing repository file path and symbol name (verify it exists; never guess) or both duplicated hunks. Repo standards override; skip anything tooling enforces and omit low-value nitpicks or false positives. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese). Under 400 words."
+
+**Efficiency sub-agent prompt** should include:
+
+- Both diff commands and the commit list, plus the list of standards-source files found in step 3.
+- The brief: "Inspect the diff for concrete performance or resource efficiency issues: unnecessary allocations or redundant computations, loops that can be batched, N+1 query or inefficient file/network I/O patterns, missed concurrency opportunities, and unnecessary UI re-renders. For every finding, quote the diff hunk, name the bottleneck pattern, and state a concrete fix direction. Repo standards override; skip speculative micro-optimizations, false positives, and anything tooling enforces. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese). Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
-- The diff command and commit list.
+- Both diff commands and the commit list.
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese). Under 400 words."
 
@@ -76,7 +90,11 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the findings under two strictly separated headings: `## Standards` and `## Spec`.
+
+- Under `## Standards`, combine the **Quality**, **Reuse**, and **Efficiency** reports (grouping cleanly by sub-area or per file), deduplicate overlapping findings (such as the same duplicated block flagged by both Quality and Reuse), and drop obvious false positives or low-value noise while preserving every valid citation.
+- Under `## Spec`, present the Spec report verbatim or lightly cleaned.
+- Do **not** merge, trade off, or rerank findings between `## Standards` and `## Spec`, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
@@ -84,7 +102,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 A change can pass one axis and fail the other:
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+- Code that follows every standard (even clean, reusable, and fast code) but implements the wrong thing → **Standards pass, Spec fail.**
+- Code that does exactly what the issue asked but breaks the project's conventions or introduces serious duplication/bottlenecks → **Spec pass, Standards fail.**
 
 Reporting them separately stops one axis from masking the other.
