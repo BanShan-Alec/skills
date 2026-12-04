@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.0
+
+### Minor Changes
+
+- [`02103fc`](https://github.com/BanShan-Alec/skills/commit/02103fc) - 将 `brainstorming` 从 `engineering/` 迁入 `productivity/` 并扩展为同时支持软件工程与非代码（写作、流程、策略等）场景；软件工程场景继续按需调用 `domain-modeling` 并在设计获批后指引运行 `/to-spec` 与 `/to-tickets`，非代码场景在对话中定稿。同步更新 `grill-me`，在启动 `grilling` 前先判断用户是否仍处于模糊想法阶段，若是则暂停并建议改用 `/brainstorming`（附带回复继续直接追问的兜底分支）。同步更新 `.claude-plugin/plugin.json`、`ask-matt`、各级 `README.md` 与 `docs/`。
+
 ## 1.4.0
 
 ### Minor Changes
