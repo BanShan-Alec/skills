@@ -37,7 +37,7 @@
 | 文档链接 | `aihero.dev` 绝对外链 | GitHub 上可解析的相对链接 |
 | 安装入口 | `mattpocock/skills` | GitHub 和 skills.sh 指向 `BanShan-Alec/skills` |
 
-`brainstorming` 是唯一新增的技能。它保留开放式探索，然后把决策树交给 `grilling`，在满足条件时通过 `domain-modeling` 记录术语和 ADR，停在已经批准的设计上。它不写 design document 或 plan，也没有 visual companion；之后运行 `/to-spec` 和 `/to-tickets`。
+`brainstorming` 是唯一新增的技能，放在 `productivity/` 下同时服务工程和非代码想法。它保留开放式探索，然后把决策树交给 `grilling`，在仓库中满足条件时通过 `domain-modeling` 记录术语和 ADR，停在已经批准的设计上。它不写 design document 或 plan，也没有 visual companion；软件工作在批准后运行 `/to-spec` 和 `/to-tickets`，非代码工作直接在对话中定稿。
 
 `misc/` 和 `in-progress/` 两个 bucket 已删除，插件和文档只覆盖正式发布的技能集。
 
@@ -238,7 +238,6 @@ npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin,
 **User-invoked**
 
 - **[ask-matt](./skills/engineering/ask-matt/SKILL.md)**：不知道该用哪个技能或流程时，帮你选择。它是本仓库 user-invoked 技能的路由器。
-- **[brainstorming](./skills/engineering/brainstorming/SKILL.md)**：在对话中把模糊想法打磨成已批准的设计，然后交给 `/to-spec` 和 `/to-tickets`。
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，同时构建项目领域模型，打磨术语，并就地更新 `GLOSSARY.md` 和 ADR。
 - **[triage](./skills/engineering/triage/SKILL.md)**：让 issue 经过 triage 角色的状态机。
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**：扫描代码库里的加深机会，生成可视化 HTML 报告，再对选中的机会进行追问。
@@ -268,7 +267,8 @@ npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin,
 
 **User-invoked**
 
-- **[grill-me](./skills/productivity/grill-me/SKILL.md)**：围绕计划或设计被持续追问，直到设计树的每个分支都解决。
+- **[brainstorming](./skills/productivity/brainstorming/SKILL.md)**：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；软件工作在批准后交给 `/to-spec` 和 `/to-tickets`。
+- **[grill-me](./skills/productivity/grill-me/SKILL.md)**：围绕计划或设计被持续追问，直到设计树的每个分支都解决；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也可回复继续直接追问）。
 - **[handoff](./skills/productivity/handoff/SKILL.md)**：把当前对话压缩成交接文档，让另一个 agent 继续工作。
 - **[teach](./skills/productivity/teach/SKILL.md)**：跨多次会话教用户一个新技能或概念，用当前目录作为有状态的教学校验空间。
 - **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**：把一个你无法独自回答的决策变成 Markdown 问卷，交给唯一能回答的人，可异步填写，也可在会议上一起填。它追问的是“发送”（给谁、需要拿回什么），不是主题本身。

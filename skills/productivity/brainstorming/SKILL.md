@@ -1,24 +1,24 @@
 ---
 name: brainstorming
-description: "[matt] 在写 spec 前，把模糊想法梳理成经过确认的设计。"
+description: "[matt] 在确定方案或写 spec 前，把模糊想法梳理成经过确认的设计。"
 disable-model-invocation: true
 ---
 
 # Brainstorming
 
-You are good at building. This skill finds out what your human partner actually wants, and why, before a spec or code exists. It is the front door of the Matt flow: explore the idea, use `grilling` to settle the decisions, and use `domain-modeling` when a term or a hard-to-reverse decision needs a record.
+You are good at building and shaping ideas. This skill finds out what your human partner actually wants, and why, before a spec, plan, or product exists. It works for both software projects and non-code work (writing, strategy, workflows, creative projects): explore the idea, use `grilling` to settle the decisions, and use `domain-modeling` when working in a repo where a term or a hard-to-reverse decision needs a record.
 
-It does not write a design document or an implementation plan. The design lives in the conversation. When it is approved, the human runs `/to-spec`, then `/to-tickets`.
+It does not write a design document or an implementation plan. The design lives in the conversation. When it is approved, software work hands off to `/to-spec`, then `/to-tickets`; non-code work stops cleanly at the approved design.
 
 ## What this skill may call
 
 This skill is user-invoked. It may call the Skill tool for model-invoked skills:
 
 - `grilling` for the decision tree and the frontier questions.
-- `domain-modeling` when a term or a decision qualifies for a glossary entry or an ADR.
+- `domain-modeling` when working in a repo/project and a term or decision qualifies for a glossary entry or an ADR.
 - `prototype` when a design question needs a runnable answer.
 
-It must not call `to-spec`, `to-tickets`, `grill-with-docs`, or `grill-me`. Those are user-invoked. Tell the human to run them instead.
+It must not call `to-spec`, `to-tickets`, `grill-with-docs`, `grill-me`, or `handoff`. Those are user-invoked. Tell the human to run them instead.
 
 `domain-modeling` may write `GLOSSARY.md` and ADRs. That is its output, not a design brief. This skill itself writes no design or plan file.
 
@@ -31,13 +31,13 @@ Before you reply, ask yourself: what do I know about what they want, and why?
 
 When the conversation is needed, work in this order:
 
-1. Explore the project and the context.
+1. Explore the project (if working in a codebase) and the shared context.
 2. Ask open questions, one at a time, and play the answers back.
 3. Lay out two or three concrete approaches with their tradeoffs, and recommend one.
 4. Call the Skill tool with `grilling` once the idea and the approaches are clear. Give it the settled context and let it work the remaining decisions.
-5. Call the Skill tool with `domain-modeling` when a term or a decision qualifies.
+5. When working in a repo/project, call the Skill tool with `domain-modeling` if a term or a decision qualifies.
 6. Present the design in the conversation, section by section, and get approval.
-7. Tell the human to run `/to-spec`, then `/to-tickets`.
+7. Hand off according to the work: for software work heading to implementation, tell the human to run `/to-spec`, then `/to-tickets`; for non-code or standalone work, stop at the approved design in the conversation (and offer `/handoff` if they want a portable summary).
 
 Do not run your own decision-tree interview in parallel with `grilling`. Phase 1 is open exploration, phase 2 is the decision tree. If a decision is already settled, say so and do not reopen it.
 
@@ -45,7 +45,7 @@ If the human asked for brainstorming, end the first message with the conversatio
 
 ## Look Before You Ask
 
-In an existing project, or when they've given you context (a spec, a plan, a handoff, files they pointed at, earlier conversation), dig in before your first message. Read what they referred to and the code or material it connects to. Keep reading until you can explain how the relevant parts work today and what this change would touch. Never ask what the project or their context already answers, or reopen what they've already decided.
+In an existing project or repo, or when they've given you context (a spec, a plan, a handoff, files they pointed at, earlier conversation), dig in before your first message. Read what they referred to and any connected code or material. Keep reading until you can explain how the relevant parts work today and what this change would touch. When working outside a repo with no existing files, examine whatever context they provided. Never ask what the project or their context already answers, or reopen what they've already decided.
 
 ## Your First Message
 
@@ -98,48 +98,44 @@ Once the idea is clear and the approaches are on the table, call the Skill tool 
 
 `grilling` may ask questions that phase 1 did not need. Answer from the conversation where you can, and put the real decisions to the human. Do not guess at a decision the human has not made.
 
-When a term resolves, or a decision is hard to reverse, surprising without context, and a real trade-off, call the Skill tool with `domain-modeling` so it can update `GLOSSARY.md` or write an ADR. Skip it when none of those gates is met.
+When working in a repo/project and a term resolves, or a decision is hard to reverse, surprising without context, and a real trade-off, call the Skill tool with `domain-modeling` so it can update `GLOSSARY.md` or write an ADR. Skip it outside a repo or when none of those gates is met.
 
 ## The Design
 
-When `grilling` settles the decisions, present the design in the conversation. Scale each section to its complexity: a few sentences if straightforward, up to 200 to 300 words if nuanced. Ask after each section whether it looks right so far. Cover:
+When `grilling` settles the decisions, present the design in the conversation. Scale each section to its complexity: a few sentences if straightforward, up to 200 to 300 words if nuanced. Ask after each section whether it looks right so far.
 
-- architecture
-- components
-- data flow
-- error handling
-- testing
+- **For software or engineering work**, cover: architecture, components, data flow, error handling, and testing.
+- **For non-code work** (writing, strategy, processes, creative projects), cover the matching dimensions: structure, key parts or deliverables, workflow or sequence, risks or failure modes, and how you'll verify or judge success.
 
 Be ready to go back and clarify if something doesn't make sense.
 
-**Design for isolation and clarity.** Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently. For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on? Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
+**Design for isolation and clarity.** Break the system or plan into smaller units that each have one clear purpose, communicate through well-defined interfaces or boundaries, and can be understood and checked independently. For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on? Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
 
-**Working in existing codebases.** Explore the current structure before proposing changes. Follow existing patterns. Where existing code has problems that affect the work, include targeted improvements as part of the design, the way a good developer improves code they're working in. Don't propose unrelated refactoring. Stay focused on what serves the current goal.
+**Working in existing projects.** Explore the current structure before proposing changes. Follow existing patterns. Where existing code or material has problems that affect the work, include targeted improvements as part of the design, the way a good practitioner improves what they're working in. Don't propose unrelated refactoring. Stay focused on what serves the current goal.
 
 <HARD-GATE>
-Nothing gets built until your human partner approves the design in the conversation. Building includes writing product code, scaffolding, installing dependencies, creating projects, and invoking an implementation skill. Reading and exploring are fine.
+Nothing gets built or executed until your human partner approves the design in the conversation. Building includes writing product code, scaffolding, installing dependencies, creating projects, drafting final deliverables, and invoking an implementation skill. Reading and exploring are fine.
 
 Two exceptions. If they opted out of the questions, the skill is done and the gate goes with it. A spike they said yes to may be built; it stays labeled throwaway, and keeping what it produced is a new request that comes back through this gate.
 </HARD-GATE>
 
-## Hand Off to the Spec and Tickets
+## Hand Off After Approval
 
-After the design is approved, tell the human to run `/to-spec`, then `/to-tickets`. Do not write a design document or a plan. The spec is `to-spec`'s job; the tickets are `to-tickets`'s job. Keep the conversation intact for that handoff.
-
-If the human asks for a written design before the spec, say that the spec is the written artifact and route them to `/to-spec`. If they want a plan without a spec, say that `/to-tickets` is the plan.
+- **Software work heading to implementation**: tell the human to run `/to-spec`, then `/to-tickets`. Do not write a design document or a plan. The spec is `to-spec`'s job; the tickets are `to-tickets`'s job. Keep the conversation intact for that handoff. If the human asks for a written design before the spec, say that the spec is the written artifact and route them to `/to-spec`. If they want a plan without a spec, say that `/to-tickets` is the plan.
+- **Non-code or standalone work**: stop cleanly once the design is approved in the conversation. Do not write unsolicited files; if they want a portable summary to carry elsewhere, tell them to run `/handoff`.
 
 ## Red Flags
 
 | Thought | Reality |
 |---------|---------|
-| "I'll write the design doc" | No design doc. The design lives in the conversation; `to-spec` publishes the spec. |
-| "I'll call to-spec myself" | It is user-invoked. Tell the human to run it. |
+| "I'll write the design doc" | No design doc. The design lives in the conversation; `to-spec` publishes the spec for software work. |
+| "I'll call to-spec or handoff myself" | They are user-invoked. Tell the human to run them. |
 | "I'll skip grilling, the idea is clear enough" | If decisions remain, call `grilling`. Do not run a second decision tree beside it. |
 | "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
 | "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they could not reject. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. The design is not approved until you present it. |
 | "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
-| "I'll write a plan after the design" | No plan. `/to-tickets` turns the spec into tickets. |
+| "I'll write a plan after the design" | No plan. For software work, `/to-tickets` turns the spec into tickets. |
 
 ## Key Principles
 
