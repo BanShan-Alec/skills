@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.1
+
+### Patch Changes
+
+- [`4a1c096`](https://github.com/BanShan-Alec/skills/commit/4a1c096) - `brainstorming` 在第一阶段出现固定选项或给出 2 到 3 个实现方案时，为每个选项提供固定数字编号（`1.`、`2.`、`3.`）并用 `➡️` 标出推荐项；`grilling` 同步明确多选题目须为每个选项提供固定数字编号。同步更新 `docs/productivity/brainstorming.md` 与 `docs/productivity/grilling.md`。
+
 ## 1.5.0
 
 ### Minor Changes
