@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.2
+
+### Patch Changes
+
+- [`919f7f6`](https://github.com/BanShan-Alec/skills/commit/919f7f6) - 将 `brainstorming` 与 `grilling` 的固定选项编号由数字（`1.`、`2.`、`3.`）调整为大写字母（`A.`、`B.`、`C.`），避免与题号（`Q1`、`Q2`）冲突，并同步更新 `docs/productivity/brainstorming.md` 与 `docs/productivity/grilling.md`。
+
 ## 1.5.1
 
 ### Patch Changes
