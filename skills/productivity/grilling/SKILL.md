@@ -23,7 +23,7 @@ Format a round like so:
 ➡️ <your recommended answer>
 ```
 
-Word each question so "yes" accepts your recommended answer. When a question includes multiple choices, label each choice with a fixed uppercase letter (`A.`, `B.`, `C.`, ...) instead of numbers so options do not collide with question numbers (`Q1`, `Q2`, ...).
+Word each question so "yes" accepts your recommended answer. When a question includes multiple choices, label each choice with a fixed uppercase letter (`A.`, `B.`, `C.`, ...) instead of numbers so options do not collide with question numbers (`Q1`, `Q2`, ...), and leave a blank line between choices for readability.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
