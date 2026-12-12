@@ -1,67 +1,113 @@
-<p>
-  <a href="https://www.aihero.dev/s/skills-newsletter">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png">
-      <source media="(prefers-color-scheme: light)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png">
-      <img alt="Skills" src="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png" width="369">
-    </picture>
-  </a>
-</p>
-
-# 给真实工程师的技能
-
-> 这是 [mattpocock/skills](https://github.com/mattpocock/skills) 的个人 fork。改动见[这个 fork 有什么不同](#这个-fork-有什么不同)。下面的 GitHub 和 skills.sh 安装命令指向这个 fork；Claude Code 官方 marketplace 仍然安装上游插件。
+# mattpocock-skills（中文增强版）
 
 [![GitHub](https://img.shields.io/badge/GitHub-BanShan--Alec%2Fskills-181717?logo=github)](https://github.com/BanShan-Alec/skills)
+[![Upstream](https://img.shields.io/badge/Upstream-mattpocock%2Fskills-blue?logo=github)](https://github.com/mattpocock/skills)
+[![Skills](https://img.shields.io/badge/Skills-29%20promoted-brightgreen)](#技能参考)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](./LICENSE)
 
-我每天用来做真实工程的 agent 技能，不是 vibe coding。
+本仓库是 [mattpocock/skills](https://github.com/mattpocock/skills) 的长期维护中文增强 fork，面向实际研发场景的 AI Coding Agent 技能集（适用于 Claude Code、Codex、GitHub Copilot、Gemini CLI、Cursor 等主流工具）。
 
-开发真实应用很难。GSD、BMAD、Spec-Kit 这类方法试图通过接管流程来帮忙，但这样做也拿走了你的控制权，让流程里的 bug 更难排查。
+它在完整保留上游工程纪律（追问对齐、领域建模、TDD、深模块设计）的基础上，重点补齐了模糊想法前门（`/brainstorming`）、可视化讲解（`/show-me`）、4 路并行代码审查（`/code-review`）以及全链路中文与双语自适应能力。
 
-这些技能被设计得小、易改、可组合。它们适用于任何模型，基于几十年的工程经验。随便折腾，改成你自己的。玩得开心。
+## 这个 Fork 与上游的区别
 
-如果你想跟上这些技能的变化，以及我创建的新技能，可以加入我约 6 万名开发者的 newsletter：
+> 简而言之：本仓库保留上游的工程方法论与纪律，去掉未定型的实验目录，补全需求发散、可视化沟通与工程审查能力，并针对中文开发者和国内网络环境做了深度适配。
 
-[订阅 newsletter](https://www.aihero.dev/s/skills-newsletter)
+### 30 秒速览对比
 
-## 这个 fork 有什么不同
-
-这个 fork 保留上游的纪律，去掉我不用的部分。
-
-| 项目 | 上游 | 这个 fork |
+| 维度 | 上游 `mattpocock/skills` | 本 Fork (`BanShan-Alec/skills`) |
 | --- | --- | --- |
-| 技能数量 | 39 个：27 个正式发布，8 个 in-progress，4 个 misc | 29 个正式发布 |
-| `brainstorming` | 没有 | 面向模糊想法的 user-invoked 前门 |
-| 技能描述 | 英文 | 简洁中文，Matt 技能带 `[matt]` 前缀 |
-| 语言支持 | 纯英文 prompt 与模板 | 全局语言自适应，子代理与工单/规格/PR 模板直接双语内联支持 |
-| 文档链接 | `aihero.dev` 绝对外链 | GitHub 上可解析的相对链接 |
-| 安装入口 | `mattpocock/skills` | GitHub 和 skills.sh 指向 `BanShan-Alec/skills` |
+| **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **29 个正式发布技能**（`engineering/` 20 + `productivity/` 9），移除 `in-progress/` 与 `misc/` |
+| **新增技能** | 无 | 新增 [`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
+| **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
+| **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
+| **中文与双语支持** | 纯英文 prompt、模板与报告 | 全局语言自适应、跨子代理语言上下文传递、核心产出模板内联双语、架构 HTML 报告双语化及国内资源加载优化 |
+| **元数据与检索** | 英文描述 | 简洁中文 frontmatter 描述，Matt 系列技能统一加 `[matt]` 前缀；`plugin.json` 补全中文检索关键词 |
+| **文档与分发** | `aihero.dev` 外链与上游安装入口 | GitHub 原生可解析的相对链接；Codex / Copilot / Gemini CLI / `skills.sh` 均指向本仓库 |
 
-`brainstorming` 是唯一新增的技能，放在 `productivity/` 下同时服务工程和非代码想法。它保留开放式探索，然后把决策树交给 `grilling`，在仓库中满足条件时通过 `domain-modeling` 记录术语和 ADR，停在已经批准的设计上。它不写 design document 或 plan，也没有 visual companion；软件工作在批准后运行 `/to-spec` 和 `/to-tickets`，非代码工作直接在对话中定稿。
+### 1. 新增技能
 
-`misc/` 和 `in-progress/` 两个 bucket 已删除，插件和文档只覆盖正式发布的技能集。
+- **[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)**（置于 `productivity/` 下）：同时服务软件工程与非代码想法（写作、流程、策略等）的 user-invoked 前门。它先在对话中开放探索并收敛方向，再把决策树交给 `grilling`，满足条件时联动 `domain-modeling` 记录术语与 ADR；软件工作获批后交由 `/to-spec` 与 `/to-tickets` 推进，非代码工作直接在对话中定稿，不产生冗余 design doc。
+- **[`show-me`](./skills/productivity/show-me/SKILL.md)**（改编自 `humanlayer/skills`）：用最小清晰视图（伪代码、调用树、组件树、浅层文件树、Mermaid 图、`diff` 草图，或 `.scratch/` 下的聚焦 HTML 页面）把当前讨论的流程与代码结构可视化讲清楚，与偏文字补背景的 `/wait-what` 形成互补。
 
-全库进行了中文友好度与双语自适应优化：全局注入语言自适应原则，让代理跟随用户母语；在子代理（Subagent）派发中传递语言上下文；在 `/to-spec`、`/to-tickets`、`/pr`、`/triage`、`/to-questionnaire`、`/wizard` 等技能中直接采用内联双语支持，彻底消除中英频繁切换的割裂感，且完全兼容原有执行逻辑。
+### 2. 既有技能增强与体验打磨
 
-## 安装（30 秒完成）
+- **[`code-review`](./skills/engineering/code-review/SKILL.md)**：升级为最多 4 个并行只读子代理的双轴审查：
+  - **Standards 轴**在原有编码规范与 Fowler smell 基线之上，并行补齐 **Code Reuse**（diff 内重复逻辑与跨仓库既有工具函数复用检索）和 **Efficiency**（冗余分配、未批处理循环、N+1 I/O、遗漏并发与多余 UI 重渲染），在轴内聚合去重并过滤低价值误报，同时保持与 **Spec 轴**严格隔离。
+  - **Diff 入口扩展**：使用 `git diff --merge-base <fixed-point>` 与 `git ls-files --others --exclude-standard`，完整覆盖工作区未提交修改和未追踪文件，不再只看已提交 commit。
+- **[`grill-me`](./skills/productivity/grill-me/SKILL.md) 与 [`grilling`](./skills/productivity/grilling/SKILL.md)**：
+  - `grill-me` 在调用 `grilling` 前先判断想法是否仍处于模糊阶段，若是则暂停并建议先走 `/brainstorming`（同时保留“回复继续直接进入追问”的兜底路径）。
+  - `grilling` 设为 model-only（`user-invocable: false`），从 `/` 菜单隐藏，统一由 `/grill-me`、`/grill-with-docs` 等上层入口调度。
+  - `brainstorming` 与 `grilling` 的固定选项统一改用大写字母编号（`A.`、`B.`、`C.`），避免与问题编号（`Q1`、`Q2`）混淆，也方便直接回复字母作答。
+- **[`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md)**：HTML 架构审查报告完成双语标签适配，并针对国内网络环境优化了静态资源加载。
+- **[`wait-what`](./skills/productivity/wait-what/SKILL.md)**：修复上游硬编码为英文输出的限制，在中文会话中自动使用浅白技术中文并结合 `GLOSSARY.md` 领域术语重新讲解。
+- **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `brainstorming`、`show-me` 与新版 `code-review`，并明确区分 `brainstorming`、`grill-me` 与 `grill-with-docs` 的适用边界。
 
-插件会自动更新。skills.sh 安装器会把可编辑文件复制到你的项目里，之后由你手动更新。每个 agent 只选一种方式，因为两种都装会让每个技能出现两次。
+### 3. 全局中文友好度与双语自适应
+
+- **全局语言自适应**：在 `AGENTS.md` / `CLAUDE.md` 中注入语言自适应规范，使 Agent 跟随用户对话语言或目标仓库既有文档语言输出，不强行切回英文。
+- **跨子代理语言上下文传递**：在派发子代理（Subagent）的技能（如 `code-review`、`implement-spec`、`research`）中显式传递语言要求，避免主会话使用中文、子代理返回英文报告的割裂感。
+- **核心模板内联双语**：`/to-spec`、`/to-tickets`、`/pr`、`/triage`、`/to-questionnaire`、`/wizard` 等产出型技能直接采用内联双语结构，在不破坏原有执行逻辑的前提下提升中文可读性。
+- **中文描述与检索优化**：所有技能 frontmatter 均已重写为简洁中文描述，源自上游的技能带 `[matt]` 前缀以便区分；`.claude-plugin/plugin.json` 补全了中文检索关键词。
+
+### 4. 仓库精简与分发调整
+
+- 移除上游 `in-progress/` 与 `misc/` 两个实验性目录，插件清单（`.claude-plugin/plugin.json`）与文档体系严格对齐 29 个正式发布技能（`deprecated/` 不进入日常分发）。
+- 仓库内文档（`docs/`）与 `README.md` 之间的技能互链全部替换为 GitHub 原生可解析的相对路径，不再依赖上游 `aihero.dev` 外链。
+- Codex、GitHub Copilot、Gemini CLI 与 `skills.sh` 安装入口均已指向 `BanShan-Alec/skills`。
+
+## 核心理念与典型工作流
+
+这套技能集不追求像 GSD、BMAD 或 Spec-Kit 那样“接管整个开发流程”，而是保持**小体积、低耦合、可组合、模型无关**。它围绕四项基础工程实践组织日常研发：
+
+1. **先追问对齐，再动代码**：用 `/brainstorming`、`/grill-me` 或 `/grill-with-docs` 在写代码前把决策树追问透，消除人机目标偏差。
+2. **沉淀共享领域语言**：通过 `domain-modeling` 将术语与难逆转的架构决策就地写入 `GLOSSARY.md` 和 ADR，降低跨会话沟通成本与 token 消耗。
+3. **建立可靠的运行反馈回路**：借助 `/tdd`（red-green-refactor）与 `/diagnosing-bugs`（先构建必现红测再定位），让 Agent 靠真实运行结果收敛而不是盲写。
+4. **持续抑制代码熵增**：在 `/to-spec` 阶段评估受影响模块，并定期用 `/improve-codebase-architecture` 扫描代码库中的“深模块”重构机会。
+
+常见研发主链路与辅助技能的协作关系如下：
+
+```mermaid
+flowchart LR
+    Vague["模糊想法"] --> Brain["/brainstorming [新增]"]
+    Clear["明确方案或计划"] --> Grill["/grill-with-docs 或 /grill-me [增强]"]
+    Brain -->|"软件工程且设计已确认"| Spec["/to-spec"]
+    Grill --> Spec
+    Spec --> Tickets["/to-tickets"]
+    Tickets --> Impl["/implement 或 /implement-spec (/tdd)"]
+    Impl --> Review["/code-review [增强]"]
+    Review --> Close["/pr 与 /retro"]
+
+    subgraph Tools["随时穿插的辅助技能"]
+        direction TB
+        Router["/ask-matt [增强] (不知道用哪个技能时)"]
+        Show["/show-me [新增] (结构/流程可视化讲解)"]
+        Wait["/wait-what [增强] (补背景并换大白话重讲)"]
+        Debug["/diagnosing-bugs (复杂故障与性能回归诊断)"]
+    end
+```
+
+## 安装与初始化
+
+> [!IMPORTANT]
+> 1. **二选一原则**：插件方式支持自动更新，`skills.sh` 会把可编辑副本复制到本地并需手动更新。同一个 Agent 请只选一种安装方式，否则每个技能会出现两次。
+> 2. **注意区分上游与本 Fork**：Claude Code 官方 marketplace 命令安装的是**上游英文版 `mattpocock/skills`**。若要使用本中文增强版 fork，请使用下方的 **Codex / Copilot / Gemini CLI / `skills.sh`** 路线，或直接 clone 本仓库后运行 `scripts/link-skills.sh`。
 
 ### 1. 获取技能
 
 <details>
-<summary><strong>Claude Code</strong></summary>
+<summary><strong>Claude Code</strong>（官方市场安装上游版，自动更新）</summary>
 
 ```bash
 claude plugin install mattpocock-skills@claude-plugins-official
 ```
 
-默认自动更新。这条路线安装的是官方 marketplace 里的上游插件。要安装这个 fork，请使用下面的 GitHub 或 skills.sh 路线。
+默认自动更新。这条路线安装的是官方 marketplace 里的上游插件。若要在 Claude Code 中使用本 fork，请使用下方的“从源码 Clone 软链”或 `skills.sh` 路线。
 
 </details>
 
 <details>
-<summary><strong>Codex</strong></summary>
+<summary><strong>Codex</strong>（安装本 Fork，启动时自动更新）</summary>
 
 ```bash
 codex plugin marketplace add BanShan-Alec/skills
@@ -73,7 +119,7 @@ codex plugin add mattpocock-skills@mattpocock
 </details>
 
 <details>
-<summary><strong>GitHub Copilot</strong>（CLI 和 VS Code）</summary>
+<summary><strong>GitHub Copilot</strong>（CLI 和 VS Code，安装本 Fork）</summary>
 
 ```bash
 copilot plugin marketplace add BanShan-Alec/skills
@@ -95,7 +141,7 @@ copilot plugin install mattpocock-skills@mattpocock
 </details>
 
 <details>
-<summary><strong>Gemini CLI</strong>（手动更新）</summary>
+<summary><strong>Gemini CLI</strong>（安装本 Fork，手动更新）</summary>
 
 ```bash
 gemini skills install https://github.com/BanShan-Alec/skills.git --path skills/engineering
@@ -107,7 +153,7 @@ gemini skills install https://github.com/BanShan-Alec/skills.git --path skills/p
 </details>
 
 <details>
-<summary><strong>任何其他 agent，或需要可编辑文件</strong>（手动更新）</summary>
+<summary><strong>任何其他 agent，或需要可编辑文件（skills.sh）</strong>（手动更新）</summary>
 
 ```bash
 npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose
@@ -117,165 +163,87 @@ npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin,
 
 </details>
 
-### 2. 运行 `/setup-matt-pocock-skills`
-
-在你的 agent 里，每个 repo 运行一次。它会：
-
-- 询问你想使用哪个 issue tracker（GitHub、GitLab、本地文件，或你描述的其他方式）
-- 询问你在 triage 工单时使用哪些标签（`/triage` 会用到这些标签）
-- 询问你希望把生成的文档保存到哪里
-
-### 3. 搞定，可以开始了。
-
-## 为什么会有这些技能
-
-我做这些技能，是为了修复我在 Claude Code、Codex 和其他 coding agent 上看到的常见失败模式。
-
-### #1：Agent 没有做我想要的
-
-> “没有人确切知道自己想要什么。”
->
-> David Thomas & Andrew Hunt，[《程序员修炼之道》](https://www.amazon.co.uk/Pragmatic-Programmer-Anniversary-Journey-Mastery/dp/B0833F1T3V)
-
-**问题**：软件开发里最常见的失败模式是目标不一致。你以为开发者知道你想要什么。然后你看到他做出来的东西，才发现他根本没理解你。
-
-到了 AI 时代，这一点没有变。你和 agent 之间存在沟通鸿沟。修复方式是 **grilling session（追问式会话）**：让 agent 就你正在构建的东西问你详细问题。
-
-**修复方式**是使用：
-
-- [`/grill-me`](./skills/productivity/grill-me/SKILL.md)：用于非代码场景
-- [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md)：和 [`/grill-me`](./skills/productivity/grill-me/SKILL.md) 一样，但额外提供一些东西（见下文）
-
-这是我最受欢迎的技能。它们帮助你在开始前和 agent 对齐，并深入思考要做的改动。每次想做改动时都用它们。
-
-### #2：Agent 太啰嗦
-
-> 有了统一语言，开发者之间的对话和代码表达都来自同一个领域模型。
->
-> Eric Evans，[《领域驱动设计》](https://www.amazon.co.uk/Domain-Driven-Design-Tackling-Complexity-Software/dp/0321125215)
-
-**问题**：项目开始时，开发者和他们为之构建软件的人（领域专家）通常说着不同的语言。
-
-我和 agent 之间也有同样的紧张感。Agent 通常被丢进一个项目，然后被要求边做边猜术语。于是本来一个词能说清的事，它要用二十个词。
-
-**修复方式**是建立共享语言。它是一份文档，帮助 agent 解读项目里的行话。
-
 <details>
-<summary>
-例子
-</summary>
+<summary><strong>从源码 Clone 软链（推荐给直接维护或定制本 Fork 的开发者）</strong></summary>
 
-这里有一个[词汇表](https://github.com/mattpocock/course-video-manager/blob/076a5a7a182db0fe1e62971dd7a68bcadf010f1c/CONTEXT.md)的例子（在那个固定 commit 里还叫 `CONTEXT.md`，是在技能重命名这套约定之前），来自我的 `course-video-manager` 仓库。哪个更容易读？
+仓库自带 [`scripts/link-skills.sh`](./scripts/link-skills.sh)，会将所有非 `deprecated/` 技能软链到 `~/.claude/skills` 与 `~/.agents/skills`：
 
-- **之前**：“课程某个 section 里的 lesson 被‘实体化’（也就是在文件系统里拿到位置）时会有问题。”
-- **之后**：“materialization cascade 有问题。”
+```bash
+git clone https://github.com/BanShan-Alec/skills.git
+cd skills
+bash scripts/link-skills.sh
+```
 
-这种简洁会在一次次会话里持续带来回报。
+之后只需 `git pull` 即可同步已有技能的更新；若新增或重命名了技能，重新执行一次 `bash scripts/link-skills.sh` 即可（Windows 环境可在 Git Bash 下运行）。
 
 </details>
 
-这已经内置在 [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md) 里。它是一次 grilling session，但会帮助你与 AI 建立共享语言，并把难以解释的决策记录到 ADR 里。
+### 2. 初始化仓库（运行 `/setup-matt-pocock-skills`）
 
-很难解释这有多强大。它可能是这个仓库里最酷的技术。试试看。
+在你的 Agent 中，针对每个需要接入工程技能的项目运行一次 `/setup-matt-pocock-skills`，它会引导完成三项配置：
 
-> [!TIP]
-> 共享语言除了减少啰嗦，还有很多好处：
->
-> - **变量、函数和文件命名一致**，都使用共享语言
-> - 因此，**代码库对 agent 来说更容易导航**
-> - Agent 也会**在思考上花更少的 token**，因为它可以使用更简洁的语言
+- 选择使用的 issue tracker（GitHub、GitLab、本地 `.scratch/` 文件，或其他自定义方式）
+- 配置 triage 工单时使用的标签集（供 `/triage` 使用）
+- 指定领域文档与架构决策记录（`GLOSSARY.md` / ADR）的存放布局
 
-### #3：代码跑不起来
+## 技能参考
 
-> “总是迈小步、深思熟虑地前进。反馈速度就是你的速度上限。永远不要接太大的任务。”
->
-> David Thomas & Andrew Hunt，[《程序员修炼之道》](https://www.amazon.co.uk/Pragmatic-Programmer-Anniversary-Journey-Mastery/dp/B0833F1T3V)
+技能按调用权限分为两类：**User-invoked** 技能仅在用户显式输入时触发（例如 `/grill-me`），负责编排流程；**Model-invoked** 技能可由用户触发，也可在任务匹配时由模型自动调用，承载可复用的工程纪律（其中 `grilling` 为 model-only，隐藏于 `/` 菜单，由外层入口统一调度）。User-invoked 技能可以调用 model-invoked 技能，但不会越权直接调用另一个 user-invoked 技能。
 
-**问题**：假设你和 agent 已经对要构建的东西达成一致。但如果 agent 仍然产出垃圾呢？
-
-这时候要看你的反馈回路。如果 agent 无法得到代码实际运行效果的反馈，它就是在盲飞。
-
-**修复方式**：你需要常规的一整套反馈回路：静态类型、浏览器访问和自动化测试。
-
-对于自动化测试，red-green-refactor 循环至关重要。也就是 agent 先写一个失败的测试，再修到测试通过。这能给 agent 一致的反馈水平，从而产出好得多的代码。
-
-我做了 **[`/tdd`](./skills/engineering/tdd/SKILL.md) 技能**，可以插进任何项目。它鼓励 red-green-refactor，并在什么是好测试、什么是坏测试上给 agent 很多指导。
-
-调试方面，我还做了 **[`/diagnosing-bugs`](./skills/engineering/diagnosing-bugs/SKILL.md)** 技能，把最佳调试实践包成一个有纪律的循环，按阶段设门。
-
-### #4：我们造了一个泥球
-
-> “每天都要投资于系统的设计。”
->
-> Kent Beck，[《解析极限编程》](https://www.amazon.co.uk/Extreme-Programming-Explained-Embrace-Change/dp/0321278658)
-
-> “最好的模块是深的。它们让大量功能通过一个简单接口被访问。”
->
-> John Ousterhout，[《软件设计哲学》](https://www.amazon.co.uk/Philosophy-Software-Design-2nd/dp/173210221X)
-
-**问题**：大多数用 agent 构建的应用都很复杂、难以修改。因为 agent 能极大加速编码，它们也会加速软件熵增。代码库以前所未有的速度变复杂。
-
-**修复方式**是一种激进的 AI 开发新思路：关心代码的设计。
-
-这已经内置在这些技能的每一层：
-
-- [`/to-spec`](./skills/engineering/to-spec/SKILL.md) 在创建 spec 之前，会先问你正在碰哪些模块
-
-而且关键的是，[`/improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md) 会扫描代码库里的加深机会，把候选交给你。我建议每隔几天在代码库上跑一次。它是一次普查，不是救援：在真正老旧的代码库上，它会找到真实候选，但不会替你解开泥团。
-
-### 总结
-
-软件工程基本功比以往任何时候都重要。这些技能是我把这些基本功浓缩成可重复实践的最好尝试，帮你做出职业生涯里最好的应用。玩得开心。
-
-## 参考
-
-这些技能按一个维度划分：谁能调用它们。**User-invoked** 技能只有你输入时才可达（例如 `/grill-me`），职责是编排。**Model-invoked** 技能可以由你调用，也可以在任务匹配时由 agent 自动触达，承载可复用的纪律。少数技能是 model-only，隐藏于 `/` 菜单，模型仍可通过 Skill 工具调用。User-invoked 技能可以调用 model-invoked 技能，但永远不能调用另一个 user-invoked 技能。
+下表中的 `[新增]` 表示本 fork 新增技能，`[增强]` 表示本 fork 对工作流或交互做了重点增强（其余产出型技能亦已完成双语自适应）：
 
 ### Engineering
 
-我每天用于代码工作的技能。
+日常软件工程与代码库维护技能（共 20 个）。
 
 **User-invoked**
 
-- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)**：不知道该用哪个技能或流程时，帮你选择。它是本仓库 user-invoked 技能的路由器。
-- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，同时构建项目领域模型，打磨术语，并就地更新 `GLOSSARY.md` 和 ADR。
-- **[triage](./skills/engineering/triage/SKILL.md)**：让 issue 经过 triage 角色的状态机。
-- **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**：扫描代码库里的加深机会，生成可视化 HTML 报告，再对选中的机会进行追问。
-- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**：为工程技能配置仓库（issue tracker、triage 标签、领域文档布局）。每个 repo 使用其他工程技能前运行一次。
-- **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成 spec 并发布到 issue tracker。不再访谈，只归纳已讨论的内容。
-- **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单，每个都声明阻塞关系，可写成本地文件，也可在真实 tracker 上使用原生阻塞链接。
-- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单构建工作，在预先约定的 seam 上驱动 `/tdd`，提交前用 `/code-review` 收尾。
-- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)**：在一个 integration branch 上实现整个 spec。把工单当成任务图，在就绪 frontier 上并行运行 implementer subagent，最大化并发，最后用 `/code-review` 收尾。
-- **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：把超过一次 agent 会话容量的大块工作规划成 issue tracker 上的决策工单共享地图，逐个解决，直到通往目的地的路线清晰。
-- **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话后提出改进 coding agent 环境的建议（导航、自动化检查、编码规范、steering 文件、工具），按严重程度排序。
+- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `brainstorming`、`show-me` 与新版 `code-review`。
+- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，在对齐方案的同时构建项目领域模型，打磨术语并就地更新 `GLOSSARY.md` 和 ADR。
+- **[triage](./skills/engineering/triage/SKILL.md)**：让外部传入的 issue 经过 triage 角色的状态机，整理成 Agent 可直接执行的工单。
+- **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)** `[增强]`：扫描代码库中的深模块加深机会，生成支持双语标签与国内静态资源加载优化的可视化 HTML 报告，再对选中的候选机会逐一追问。
+- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**：为当前仓库初始化工程技能配置（issue tracker、triage 标签、领域文档布局），每个仓库首次使用前运行一次。
+- **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成结构化 spec 并发布到 issue tracker（内联双语模板）。不再重复访谈，只归纳已确认的内容。
+- **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单（内联双语模板），明确声明阻塞关系，支持本地文件或 issue tracker 原生阻塞链接。
+- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的 seam 上驱动 `/tdd`，并在提交前以 `/code-review` 收尾。
+- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)**：在单个 integration branch 上自动推进整份 spec，将工单视作任务图在就绪 frontier 上并行运行 implementer subagent，最后以 `/code-review` 收尾。
+- **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：将超过单次会话上下文容量的大型模糊工作规划为 issue tracker 上的决策工单地图，逐个消解不确定性，直到实现路径清晰。
+- **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话结束后复盘并按严重程度提出改进 Agent 环境的建议（导航指针、自动化检查、编码规范、steering 文件与工具链）。
 
 **Model-invoked**
 
-- **[prototype](./skills/engineering/prototype/SKILL.md)**：构建一次性原型来回答设计问题：要么是单个可分享的 HTML 文件，用于状态/逻辑问题；要么是在一个路由里可切换的多个截然不同的 UI 变体。
-- **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**：针对难 bug 和性能回归的有纪律诊断循环：建立一个能对这个 bug 变红的反馈回路 → 最小化 → 假设 → 插桩 → 修复 → 回归测试。
-- **[research](./skills/engineering/research/SKILL.md)**：针对高可信一手资料调查一个问题，并把发现整理成带引用的 Markdown 文件放进 repo，作为后台 agent 运行。
-- **[tdd](./skills/engineering/tdd/SKILL.md)**：测试驱动开发，red-green-refactor 循环。一次一个纵向切片地构建功能或修 bug。
-- **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型：对照 glossary 挑战术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
-- **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律和词汇：大量行为藏在小接口后面，放在干净的 seam 上，通过接口可测试。
-- **[code-review](./skills/engineering/code-review/SKILL.md)**：从固定点开始对改动（含未提交与未追踪文件）做只读双轴 review：**Standards**（并行检查编码规范与 Fowler smell 基线、跨仓库代码复用、性能效率，并在轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec？），最多 4 个并行 subagent 互不污染。
-- **[pr](./skills/engineering/pr/SKILL.md)**：Pull Request 正文应该长什么样：用最小的可视化摘要说清改动，附上改动前后可工作的证据，并给出 merge 风险判断（单向门/双向门，加上 blast radius）。
-- **[wizard](./skills/engineering/wizard/SKILL.md)**：生成交互式 bash 向导，带人完成只有人能做的步骤：配置基础设施、设置凭据或 CI secret、走陌生的第三方后台、做一次性迁移或切换。
+- **[prototype](./skills/engineering/prototype/SKILL.md)**：构建一次性原型来回答设计问题：针对状态或逻辑问题输出单个可分享的 HTML 文件，或在同一路由内构建可切换的多个 UI 变体。
+- **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**：针对疑难 bug 与性能回归的分阶段诊断循环：先建立能稳定复现的红测反馈回路，再最小化、假设、插桩、修复并补齐回归测试。
+- **[research](./skills/engineering/research/SKILL.md)**：作为后台 subagent 针对高可信一手资料调研问题，并将带引用的结论沉淀为仓库内的 Markdown 文档。
+- **[tdd](./skills/engineering/tdd/SKILL.md)**：基于 red-green-refactor 循环的测试驱动开发纪律，每次推进一个纵向切片，聚焦行为接口而非实现细节。
+- **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型，对照 glossary 质疑模糊术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
+- **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律与词汇表，把复杂行为隐藏在小接口与清晰 seam 之后，确保通过接口可测试。
+- **[code-review](./skills/engineering/code-review/SKILL.md)** `[增强]`：从指定基线（含未提交修改与未追踪文件）做只读双轴审查：**Standards**（并行检查 Quality 与 Fowler smell 基线、Code Reuse 与跨仓库工具复用、Efficiency，轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec），最多 4 个并行 subagent 互不污染。
+- **[pr](./skills/engineering/pr/SKILL.md)**：规范 Pull Request 正文结构（内联双语）：用最小可视化摘要讲清改动，附上改动前后运行证据，并给出 merge 风险判断（单向门/双向门及影响半径）。
+- **[wizard](./skills/engineering/wizard/SKILL.md)**：生成交互式 bash 向导（双语注释与提示），引导人类完成只有人能处理的步骤（基础设施配置、凭据与 CI secret 注入、第三方控制台操作或一次性迁移）。
 
 ### Productivity
 
-通用工作流工具，不针对代码。
+通用思考、沟通与工作流工具，不局限于代码场景（共 9 个）。
 
 **User-invoked**
 
-- **[brainstorming](./skills/productivity/brainstorming/SKILL.md)**：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；软件工作在批准后交给 `/to-spec` 和 `/to-tickets`。
-- **[grill-me](./skills/productivity/grill-me/SKILL.md)**：围绕计划或设计被持续追问，直到设计树的每个分支都解决；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也可回复继续直接追问）。
-- **[handoff](./skills/productivity/handoff/SKILL.md)**：把当前对话压缩成交接文档，让另一个 agent 继续工作。
-- **[show-me](./skills/productivity/show-me/SKILL.md)**（来自 `humanlayer/skills`）：用精简图表、代码骨架、`diff` 草图或 `.scratch/` 下的聚焦 HTML 页面把当前讨论的流程与结构可视化讲清楚，与偏文字补背景的 `/wait-what` 互补。
-- **[teach](./skills/productivity/teach/SKILL.md)**：跨多次会话教用户一个新技能或概念，用当前目录作为有状态的教学校验空间。
-- **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**：把一个你无法独自回答的决策变成 Markdown 问卷，交给唯一能回答的人，可异步填写，也可在会议上一起填。它追问的是“发送”（给谁、需要拿回什么），不是主题本身。
-- **[wait-what](./skills/productivity/wait-what/SKILL.md)**：当一条消息没听懂时立刻使用。Agent 会用你缺失的上下文、用通俗易懂的语言（跟随用户语言，中文会话使用浅白技术中文）、使用你的 `GLOSSARY.md` 词汇重新讲一遍。
+- **[brainstorming](./skills/productivity/brainstorming/SKILL.md)** `[新增]`：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；支持固定大写字母选项作答，软件工作获批后交给 `/to-spec` 与 `/to-tickets`。
+- **[grill-me](./skills/productivity/grill-me/SKILL.md)** `[增强]`：围绕已有计划或设计持续追问直到决策树收敛；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也支持回复继续直接追问）。
+- **[handoff](./skills/productivity/handoff/SKILL.md)**：将当前会话上下文压缩为交接文档，便于另起干净会话或交给另一个 Agent 接着推进。
+- **[show-me](./skills/productivity/show-me/SKILL.md)** `[新增]`：使用精简伪代码、调用树、组件树、浅层文件树、Mermaid 图、`diff` 草图或 `.scratch/` 下的聚焦 HTML 页面把当前讨论的流程与结构可视化讲清楚，与偏文字补背景的 `/wait-what` 互补。
+- **[teach](./skills/productivity/teach/SKILL.md)**：以当前目录作为有状态练习空间，跨多次会话系统性教授用户一项新技能或技术概念。
+- **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**：把无法独自拍板的决策整理成 Markdown 问卷（内联双语），交给唯一能回答的人异步填写或会议对齐。
+- **[wait-what](./skills/productivity/wait-what/SKILL.md)** `[增强]`：当你没看懂上一轮输出时立刻触发，Agent 会补齐缺失上下文，严格跟随当前会话语言（中文会话使用浅白技术中文）并结合 `GLOSSARY.md` 术语重新讲解。
 
 **Model-invoked**
 
-- **[grilling](./skills/productivity/grilling/SKILL.md)**：围绕计划、决策或想法持续追问，直到设计树的每个分支都解决。它是 `grill-me`、`grill-with-docs`、`triage`、`wayfinder` 和 `improve-codebase-architecture` 背后的可复用访谈原语。Model-only：模型调用它，用户通过 `/grill-me` 或 `/grill-with-docs` 使用。
-- **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**：编写给 agent 看的文档：技能、AGENTS.md/CLAUDE.md，以及任何通过指针被 agent 读取的文档。
+- **[grilling](./skills/productivity/grilling/SKILL.md)** `[增强]`：围绕计划、决策或想法按设计树分轮追问的底层原语（model-only，`user-invocable: false`），固定选项统一采用 `A/B/C` 大写字母编号防止与题号冲突，供 `grill-me`、`grill-with-docs`、`brainstorming`、`triage`、`wayfinder` 与 `improve-codebase-architecture` 调用。
+- **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**：编写面向 Agent 的指令文档规范，适用于 `SKILL.md`、`AGENTS.md` / `CLAUDE.md` 以及按指针读取的工程参考文档。
+
+## 维护说明与致谢
+
+- **维护方式**：本仓库作为作者日常使用的增强型 fork 长期维护，采用独立版本节奏演进（变更记录见 [CHANGELOG.md](./CHANGELOG.md)），并按需同步上游核心修复与特性。发现问题或有改进建议欢迎提交 Issue 或 PR。
+- **致谢**：
+  - [mattpocock/skills](https://github.com/mattpocock/skills)：上游原仓库，提供了整套工程技能体系、工作流编排与核心方法论（MIT License）。
+  - [humanlayer/skills](https://github.com/humanlayer/skills)：`show-me` 可视化讲解技能的灵感与原始实现来源。
