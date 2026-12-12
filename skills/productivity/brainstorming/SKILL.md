@@ -78,6 +78,8 @@ Be clear and concise. Lead with what matters. Avoid jargon. When you report what
 
 **Do recon.** Once you have a bit of grounding and looking further would help, go look: deeper into their codebase or project, their own files and data, or the web. Say what you looked for and what you found.
 
+**Number fixed options.** Whenever you present fixed choices or approaches to pick from (whether in a single question or when laying out two or three approaches), give each option a fixed number (`1.`, `2.`, `3.`, ...) and mark your recommended pick with `➡️` so the human can reply by number, matching `grilling`. Keep the single-question-at-a-time flow in phase 1.
+
 **Lay out the approaches.** Once you understand what they want, and before you call `grilling`, put the ways of building it in a message of its own. Come up with several real alternatives and drop the weak ones, including any that work against why they want it and any the existing work rules out. Sketch the two or three that remain concretely enough to picture, grounded in what the project actually does, with what each trades off. Recommend one and say why, then ask which way they want to go. When there's genuinely one sensible way, say so in that message and explain why the others don't fit.
 
 **Show, don't tell.** Whenever seeing would help more than reading, sketch it in text: a few lines of what they'd see. For a mockup, layout, diagram, or side-by-side comparison, call the Skill tool with `prototype` and let it build the throwaway artifact. `prototype` is the only visual tool this skill uses.
@@ -143,6 +145,7 @@ Two exceptions. If they opted out of the questions, the skill is done and the ga
 - **Open questions first**, options only after you know why.
 - **Play it back** in 200 to 300 words, then ask what's wrong or missing.
 - **Two or three approaches**, not one.
+- **Number fixed options** (`1.`, `2.`, `3.`) with `➡️` for your pick.
 - **Grilling owns the decision tree**, not this skill.
 - **Approval before implementation**, in the conversation.
 - **No design doc and no plan.**
