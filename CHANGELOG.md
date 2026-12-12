@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.3
+
+### Patch Changes
+
+- [`80d5f74`](https://github.com/BanShan-Alec/skills/commit/80d5f74) - 新增 `skills/productivity/show-me` 技能（源自 `humanlayer/skills`），支持通过伪代码、调用树、组件树、浅层文件树、Mermaid 图、`diff` 草图及 `.scratch/` 聚焦 HTML 页面可视化讲解当前话题，并同步更新 `docs/productivity/show-me.md`、`ask-matt`、各级 `README.md` 与 `.claude-plugin/plugin.json`。
+
 ## 1.5.2
 
 ### Patch Changes
