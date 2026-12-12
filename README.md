@@ -30,7 +30,7 @@
 
 | 项目 | 上游 | 这个 fork |
 | --- | --- | --- |
-| 技能数量 | 39 个：27 个正式发布，8 个 in-progress，4 个 misc | 28 个正式发布 |
+| 技能数量 | 39 个：27 个正式发布，8 个 in-progress，4 个 misc | 29 个正式发布 |
 | `brainstorming` | 没有 | 面向模糊想法的 user-invoked 前门 |
 | 技能描述 | 英文 | 简洁中文，Matt 技能带 `[matt]` 前缀 |
 | 语言支持 | 纯英文 prompt 与模板 | 全局语言自适应，子代理与工单/规格/PR 模板直接双语内联支持 |
@@ -270,6 +270,7 @@ npx skills@latest add BanShan-Alec/skills -a <agent>  # cursor, opencode, devin,
 - **[brainstorming](./skills/productivity/brainstorming/SKILL.md)**：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；软件工作在批准后交给 `/to-spec` 和 `/to-tickets`。
 - **[grill-me](./skills/productivity/grill-me/SKILL.md)**：围绕计划或设计被持续追问，直到设计树的每个分支都解决；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也可回复继续直接追问）。
 - **[handoff](./skills/productivity/handoff/SKILL.md)**：把当前对话压缩成交接文档，让另一个 agent 继续工作。
+- **[show-me](./skills/productivity/show-me/SKILL.md)**（来自 `humanlayer/skills`）：用精简图表、代码骨架、`diff` 草图或 `.scratch/` 下的聚焦 HTML 页面把当前讨论的流程与结构可视化讲清楚，与偏文字补背景的 `/wait-what` 互补。
 - **[teach](./skills/productivity/teach/SKILL.md)**：跨多次会话教用户一个新技能或概念，用当前目录作为有状态的教学校验空间。
 - **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**：把一个你无法独自回答的决策变成 Markdown 问卷，交给唯一能回答的人，可异步填写，也可在会议上一起填。它追问的是“发送”（给谁、需要拿回什么），不是主题本身。
 - **[wait-what](./skills/productivity/wait-what/SKILL.md)**：当一条消息没听懂时立刻使用。Agent 会用你缺失的上下文、用通俗易懂的语言（跟随用户语言，中文会话使用浅白技术中文）、使用你的 `GLOSSARY.md` 词汇重新讲一遍。

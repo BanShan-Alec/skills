@@ -9,6 +9,7 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 - **[brainstorming](./brainstorming/SKILL.md)**: Sharpen a vague idea (code or non-code) into an approved design in conversation, handing software work off to `/to-spec` and `/to-tickets`.
 - **[grill-me](./grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved; nudges still-vague ideas to `/brainstorming` first.
 - **[handoff](./handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.
+- **[show-me](./show-me/SKILL.md)**: Visualize the current topic with the smallest clear view (pseudocode, call/component/file trees, Mermaid diagrams, diff sketches, or a focused HTML page under `.scratch/`). Complements `/wait-what`.
 - **[teach](./teach/SKILL.md)**: Teach the user a new skill or concept over multiple sessions, using the current directory as a stateful teaching workspace.
 - **[to-questionnaire](./to-questionnaire/SKILL.md)**: Turn a decision you can't answer alone into a Markdown questionnaire for the one person who can (filled in async, or together over a meeting).
 - **[wait-what](./wait-what/SKILL.md)**: Fire this the moment a message doesn't land. The agent re-pitches it with the context you're missing, in plain English, using your `GLOSSARY.md` vocabulary.

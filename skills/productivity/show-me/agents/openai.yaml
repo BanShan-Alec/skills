@@ -1,0 +1,5 @@
+interface:
+  display_name: "Show Me"
+  short_description: "Visualize the current topic with concise diagrams, code shapes, or focused HTML"
+policy:
+  allow_implicit_invocation: false
