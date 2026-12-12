@@ -49,7 +49,7 @@ It is gone. For a mockup, layout, diagram, or side-by-side comparison, the skill
 
 - The design is approved in the conversation before any implementation or final drafting starts.
 - The first questions are open, and the options appear only after the agent knows why.
-- Fixed choices and approaches are numbered (`1.`, `2.`, `3.`) with a `➡️` recommendation so you can reply by number.
+- Fixed choices and approaches are labeled with letters (`A.`, `B.`, `C.`) with a `➡️` recommendation so you can reply by letter without colliding with question numbers.
 - `grilling` owns the decision tree; the agent is not running a second interview beside it.
 - No design document and no plan file appear in the repo.
 - Software work ends with a clear instruction to run `/to-spec`, then `/to-tickets`; non-code work stops cleanly at the approved design.
