@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.4
+
+### Patch Changes
+
+- [`ca3dbb8`](https://github.com/BanShan-Alec/skills/commit/ca3dbb8) - 规范 `brainstorming` 与 `grilling` 在列出固定选项时每个选项之间固定空一行以提升可读性，并同步更新 `docs/productivity/brainstorming.md` 与 `docs/productivity/grilling.md`。
+
 ## 1.5.3
 
 ### Patch Changes
