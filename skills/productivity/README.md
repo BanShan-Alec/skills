@@ -19,4 +19,5 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
 - **[grilling](./grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
+- **[research](./research/SKILL.md)**: Investigate code or non-code questions against high-trust primary sources and deliver a cited report (default single background subagent; tiered 2 to 4 parallel subagents with step budgets and straggler handling for broad surveys).
 - **[writing-for-agents](./writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.

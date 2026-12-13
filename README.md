@@ -17,7 +17,7 @@
 
 | 维度 | 上游 `mattpocock/skills` | 本 Fork (`BanShan-Alec/skills`) |
 | --- | --- | --- |
-| **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **29 个正式发布技能**（`engineering/` 20 + `productivity/` 9），移除 `in-progress/` 与 `misc/` |
+| **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **29 个正式发布技能**（`engineering/` 19 + `productivity/` 10），移除 `in-progress/` 与 `misc/` |
 | **新增技能** | 无 | 新增 [`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
 | **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
@@ -41,7 +41,8 @@
   - `brainstorming` 与 `grilling` 的固定选项统一改用大写字母编号（`A.`、`B.`、`C.`），避免与问题编号（`Q1`、`Q2`）混淆，也方便直接回复字母作答。
 - **[`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md)**：HTML 架构审查报告完成双语标签适配，并针对国内网络环境优化了静态资源加载。
 - **[`wait-what`](./skills/productivity/wait-what/SKILL.md)**：修复上游硬编码为英文输出的限制，在中文会话中自动使用浅白技术中文并结合 `GLOSSARY.md` 领域术语重新讲解。
-- **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `brainstorming`、`show-me` 与新版 `code-review`，并明确区分 `brainstorming`、`grill-me` 与 `grill-with-docs` 的适用边界。
+- **[`research`](./skills/productivity/research/SKILL.md)**：从 `engineering/` 迁移至 `productivity/` 覆盖代码与非代码通用调研；采用分级深度模式（窄问题默认单后台子代理，宽泛综述或多角度对比按需拆解为 2–4 路并行子代理），补齐每路 8–12 步预算、拖尾熔断、2 句话顶层结论与“未解决/分歧（Unresolved）”章节，并支持工作区落盘（默认 `.scratch/research/<topic>.md`）与无工作区对话直出自适应。
+- **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `brainstorming`、`show-me` 与新版 `code-review`、`research`，并明确区分 `brainstorming`、`grill-me` 与 `grill-with-docs` 的适用边界。
 
 ### 3. 全局中文友好度与双语自适应
 
@@ -194,11 +195,11 @@ bash scripts/link-skills.sh
 
 ### Engineering
 
-日常软件工程与代码库维护技能（共 20 个）。
+日常软件工程与代码库维护技能（共 19 个）。
 
 **User-invoked**
 
-- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `brainstorming`、`show-me` 与新版 `code-review`。
+- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `brainstorming`、`show-me` 与新版 `code-review`、`research`。
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，在对齐方案的同时构建项目领域模型，打磨术语并就地更新 `GLOSSARY.md` 和 ADR。
 - **[triage](./skills/engineering/triage/SKILL.md)**：让外部传入的 issue 经过 triage 角色的状态机，整理成 Agent 可直接执行的工单。
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)** `[增强]`：扫描代码库中的深模块加深机会，生成支持双语标签与国内静态资源加载优化的可视化 HTML 报告，再对选中的候选机会逐一追问。
@@ -214,7 +215,6 @@ bash scripts/link-skills.sh
 
 - **[prototype](./skills/engineering/prototype/SKILL.md)**：构建一次性原型来回答设计问题：针对状态或逻辑问题输出单个可分享的 HTML 文件，或在同一路由内构建可切换的多个 UI 变体。
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**：针对疑难 bug 与性能回归的分阶段诊断循环：先建立能稳定复现的红测反馈回路，再最小化、假设、插桩、修复并补齐回归测试。
-- **[research](./skills/engineering/research/SKILL.md)**：作为后台 subagent 针对高可信一手资料调研问题，并将带引用的结论沉淀为仓库内的 Markdown 文档。
 - **[tdd](./skills/engineering/tdd/SKILL.md)**：基于 red-green-refactor 循环的测试驱动开发纪律，每次推进一个纵向切片，聚焦行为接口而非实现细节。
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型，对照 glossary 质疑模糊术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律与词汇表，把复杂行为隐藏在小接口与清晰 seam 之后，确保通过接口可测试。
@@ -224,7 +224,7 @@ bash scripts/link-skills.sh
 
 ### Productivity
 
-通用思考、沟通与工作流工具，不局限于代码场景（共 9 个）。
+通用思考、沟通与工作流工具，不局限于代码场景（共 10 个）。
 
 **User-invoked**
 
@@ -239,6 +239,7 @@ bash scripts/link-skills.sh
 **Model-invoked**
 
 - **[grilling](./skills/productivity/grilling/SKILL.md)** `[增强]`：围绕计划、决策或想法按设计树分轮追问的底层原语（model-only，`user-invocable: false`），固定选项统一采用 `A/B/C` 大写字母编号防止与题号冲突，供 `grill-me`、`grill-with-docs`、`brainstorming`、`triage`、`wayfinder` 与 `improve-codebase-architecture` 调用。
+- **[research](./skills/productivity/research/SKILL.md)** `[增强]`：针对代码或非代码问题查证高可信一手资料并输出带引用的调研报告，支持单点后台快速查证与宽泛主题分级并行调研，自适应工作区落盘或对话直出。
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**：编写面向 Agent 的指令文档规范，适用于 `SKILL.md`、`AGENTS.md` / `CLAUDE.md` 以及按指针读取的工程参考文档。
 
 ## 维护说明与致谢
