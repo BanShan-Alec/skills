@@ -1,5 +1,13 @@
 # mattpocock-skills
 
+## 1.5.5
+
+### Patch Changes
+
+- [`8bdbc6d`](https://github.com/BanShan-Alec/skills/commit/8bdbc6d) - 增强 `implement-spec`（Closes #10）：在保留本地/离线无 PR 合并路径与零仓库耦合的前提下，为 PR 模式引入「工单 PR 到集成分支，再到集成 PR」两层流程，支持验证后直接开 Ready 工单 PR、非阻塞平台合并（优先 squash）并立即快进本地集成分支、编排代理自主追踪 frontier，以及 Step 7 兜底读取已合并工单 PR 的远端评审意见并通过收尾 PR 合并；同步更新 `docs/engineering/implement-spec.md`、`ask-matt` 与 `README.md`。
+- [`c22a6c1`](https://github.com/BanShan-Alec/skills/commit/c22a6c1) - 将 `research` 从 `engineering/` 迁移至 `productivity/` 并引入分级并行调研模式。
+- [`a0e4760`](https://github.com/BanShan-Alec/skills/commit/a0e4760) - 使用简体中文重写 `README.md`，突出本 Fork 与上游的差异对比。
+
 ## 1.5.4
 
 ### Patch Changes
