@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.6
+
+### Patch Changes
+
+- [`4c66cd3`](https://github.com/BanShan-Alec/skills/commit/4c66cd3) - 新增 `skills/productivity/ask` 只读提问与方案权衡技能（user-invoked），在用户追问「为什么不用 XX？」或核对选型理由时严格禁止修改文件与擅自推翻方案，做最小必要只读查证并客观对比现状理由、备选方案优劣/副作用与切换成本；同步更新 `docs/productivity/ask.md`、`ask-matt`、各级 `README.md`（补充 `/ask` 与 `/wait-what`、`/show-me`、`/research` 的使用场景区分）与 `.claude-plugin/plugin.json`。
+
 ## 1.5.5
 
 ### Patch Changes
