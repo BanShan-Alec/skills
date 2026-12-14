@@ -6,6 +6,7 @@ General workflow tools, not code-specific.
 
 Reachable only when you type them (Claude Code: `disable-model-invocation: true`; Codex: `policy.allow_implicit_invocation: false` in `agents/openai.yaml`).
 
+- **[ask](./ask/SKILL.md)**: Read-only questioning and trade-off analysis: explain why the current choice was made and weigh an alternative's pros, cons, side effects, and switching cost without editing files or flipping decisions. Complements `/wait-what`.
 - **[brainstorming](./brainstorming/SKILL.md)**: Sharpen a vague idea (code or non-code) into an approved design in conversation, handing software work off to `/to-spec` and `/to-tickets`.
 - **[grill-me](./grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved; nudges still-vague ideas to `/brainstorming` first.
 - **[handoff](./handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.

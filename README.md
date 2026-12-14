@@ -2,12 +2,12 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-BanShan--Alec%2Fskills-181717?logo=github)](https://github.com/BanShan-Alec/skills)
 [![Upstream](https://img.shields.io/badge/Upstream-mattpocock%2Fskills-blue?logo=github)](https://github.com/mattpocock/skills)
-[![Skills](https://img.shields.io/badge/Skills-29%20promoted-brightgreen)](#技能参考)
+[![Skills](https://img.shields.io/badge/Skills-30%20promoted-brightgreen)](#技能参考)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](./LICENSE)
 
 本仓库是 [mattpocock/skills](https://github.com/mattpocock/skills) 的长期维护中文增强 fork，面向实际研发场景的 AI Coding Agent 技能集（适用于 Claude Code、Codex、GitHub Copilot、Gemini CLI、Cursor 等主流工具）。
 
-它在完整保留上游工程纪律（追问对齐、领域建模、TDD、深模块设计）的基础上，重点补齐了模糊想法前门（`/brainstorming`）、可视化讲解（`/show-me`）、4 路并行代码审查（`/code-review`）以及全链路中文与双语自适应能力。
+它在完整保留上游工程纪律（追问对齐、领域建模、TDD、深模块设计）的基础上，重点补齐了模糊想法前门（`/brainstorming`）、只读方案权衡提问（`/ask`）、可视化讲解（`/show-me`）、4 路并行代码审查（`/code-review`）以及全链路中文与双语自适应能力。
 
 ## 这个 Fork 与上游的区别
 
@@ -17,8 +17,8 @@
 
 | 维度 | 上游 `mattpocock/skills` | 本 Fork (`BanShan-Alec/skills`) |
 | --- | --- | --- |
-| **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **29 个正式发布技能**（`engineering/` 19 + `productivity/` 10），移除 `in-progress/` 与 `misc/` |
-| **新增技能** | 无 | 新增 [`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
+| **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **30 个正式发布技能**（`engineering/` 19 + `productivity/` 11），移除 `in-progress/` 与 `misc/` |
+| **新增技能** | 无 | 新增 [`ask`](./skills/productivity/ask/SKILL.md)（只读提问与方案权衡）、[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
 | **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
 | **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式升级为**工单 PR 到集成分支，再到集成 PR**两层流程：小体量评审、平台合并优先 squash、自主 frontier 追踪与收口兜底读取远端评审 |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
@@ -28,8 +28,18 @@
 
 ### 1. 新增技能
 
+- **[`ask`](./skills/productivity/ask/SKILL.md)**（置于 `productivity/` 下）：严格只读的提问与方案权衡技能（user-invoked）。当你追问「为什么不用 XX？」或提出其他求证问题时，禁止修改文件、执行副作用命令或擅自推翻既有方案；只做最小必要的只读查证，客观解释当前选型理由、备选方案优劣与副作用及切换成本，并把拍板权留给用户。
 - **[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)**（置于 `productivity/` 下）：同时服务软件工程与非代码想法（写作、流程、策略等）的 user-invoked 前门。它先在对话中开放探索并收敛方向，再把决策树交给 `grilling`，满足条件时联动 `domain-modeling` 记录术语与 ADR；软件工作获批后交由 `/to-spec` 与 `/to-tickets` 推进，非代码工作直接在对话中定稿，不产生冗余 design doc。
 - **[`show-me`](./skills/productivity/show-me/SKILL.md)**（改编自 `humanlayer/skills`）：用最小清晰视图（伪代码、调用树、组件树、浅层文件树、Mermaid 图、`diff` 草图，或 `.scratch/` 下的聚焦 HTML 页面）把当前讨论的流程与代码结构可视化讲清楚，与偏文字补背景的 `/wait-what` 形成互补。
+
+> **如何区分 `/ask` 与 `/wait-what`（及 `/show-me`、`/research`）？**
+>
+> | 你的当下状态 | 推荐技能 | 核心动作 |
+> | --- | --- | --- |
+> | **听懂了，但想追问选型理由或对比「为什么不用 XX」**，且不希望 Agent 动手改代码或盲目翻案 | **`/ask`** | 严格只读，讲清现状理由、备选方案优劣/副作用与切换成本，等你拍板 |
+> | **没听懂上一轮内容**，被术语或跳步绕晕了 | **`/wait-what`** | 补齐缺失前提，用大白话和 `GLOSSARY.md` 术语压缩重讲 |
+> | **文字太抽象**，需要看清流程、层级或代码结构 | **`/show-me`** | 用最小清晰的图、树、伪代码或 `diff` 草图做可视化呈现 |
+> | **需要大范围查阅一手文档或源码**并沉淀带引用报告 | **`/research`** | 派发只读调研子代理查证一手资料，产出调研报告 |
 
 ### 2. 既有技能增强与体验打磨
 
@@ -49,7 +59,7 @@
     - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready 工单 PR（`base = 集成分支`），避免中途半成品提交反复触发 CI 或远端评审。
     - **维持高并发与基线新鲜度**：merger 仅等必要基础检查（不阻塞于耗时异步远端评审）即走平台 PR 合并（默认优先 squash，遵循仓库默认策略），合并后立即 `fetch` 并快进本地集成分支；编排代理自行追踪已合入工单来推进 frontier。
     - **远端评审闭环与提交全量可追溯**：收口阶段在集成分支运行 `code-review` 时，兜底读取已合并工单 PR 上已完成的远端评审意见，并由单个全新上下文的修复子代理通过指向集成分支的收尾 PR 合入（禁止向集成分支直推）；最终集成 PR 统一列出待关闭的规格与全部工单，合入默认分支时由平台一次性关闭。
-- **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me` 与 `grill-with-docs` 的适用边界。
+- **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
 
 ### 3. 全局中文友好度与双语自适应
 
@@ -60,7 +70,7 @@
 
 ### 4. 仓库精简与分发调整
 
-- 移除上游 `in-progress/` 与 `misc/` 两个实验性目录，插件清单（`.claude-plugin/plugin.json`）与文档体系严格对齐 29 个正式发布技能（`deprecated/` 不进入日常分发）。
+- 移除上游 `in-progress/` 与 `misc/` 两个实验性目录，插件清单（`.claude-plugin/plugin.json`）与文档体系严格对齐 30 个正式发布技能（`deprecated/` 不进入日常分发）。
 - 仓库内文档（`docs/`）与 `README.md` 之间的技能互链全部替换为 GitHub 原生可解析的相对路径，不再依赖上游 `aihero.dev` 外链。
 - Codex、GitHub Copilot、Gemini CLI 与 `skills.sh` 安装入口均已指向 `BanShan-Alec/skills`。
 
@@ -89,6 +99,7 @@ flowchart LR
     subgraph Tools["随时穿插的辅助技能"]
         direction TB
         Router["/ask-matt [增强] (不知道用哪个技能时)"]
+        Ask["/ask [新增] (只读追问理由与方案优劣/副作用)"]
         Show["/show-me [新增] (结构/流程可视化讲解)"]
         Wait["/wait-what [增强] (补背景并换大白话重讲)"]
         Debug["/diagnosing-bugs (复杂故障与性能回归诊断)"]
@@ -206,7 +217,7 @@ bash scripts/link-skills.sh
 
 **User-invoked**
 
-- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`。
+- **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`。
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，在对齐方案的同时构建项目领域模型，打磨术语并就地更新 `GLOSSARY.md` 和 ADR。
 - **[triage](./skills/engineering/triage/SKILL.md)**：让外部传入的 issue 经过 triage 角色的状态机，整理成 Agent 可直接执行的工单。
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)** `[增强]`：扫描代码库中的深模块加深机会，生成支持双语标签与国内静态资源加载优化的可视化 HTML 报告，再对选中的候选机会逐一追问。
@@ -231,10 +242,11 @@ bash scripts/link-skills.sh
 
 ### Productivity
 
-通用思考、沟通与工作流工具，不局限于代码场景（共 10 个）。
+通用思考、沟通与工作流工具，不局限于代码场景（共 11 个）。
 
 **User-invoked**
 
+- **[ask](./skills/productivity/ask/SKILL.md)** `[新增]`：只读提问与方案权衡。当你追问「为什么不用 XX？」或核对选型理由时，严禁修改文件或擅自推翻当前方案，客观分析现状理由、备选方案优劣与副作用及切换成本，把拍板权留给用户（与「没听懂求补背景重讲」的 `/wait-what` 互补）。
 - **[brainstorming](./skills/productivity/brainstorming/SKILL.md)** `[新增]`：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；支持固定大写字母选项作答，软件工作获批后交给 `/to-spec` 与 `/to-tickets`。
 - **[grill-me](./skills/productivity/grill-me/SKILL.md)** `[增强]`：围绕已有计划或设计持续追问直到决策树收敛；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也支持回复继续直接追问）。
 - **[handoff](./skills/productivity/handoff/SKILL.md)**：将当前会话上下文压缩为交接文档，便于另起干净会话或交给另一个 Agent 接着推进。

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ask"
+  short_description: "Read-only question and trade-off analysis without editing files or flipping decisions"
+policy:
+  allow_implicit_invocation: false
