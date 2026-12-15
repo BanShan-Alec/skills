@@ -20,7 +20,7 @@
 | **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **30 个正式发布技能**（`engineering/` 19 + `productivity/` 11），移除 `in-progress/` 与 `misc/` |
 | **新增技能** | 无 | 新增 [`ask`](./skills/productivity/ask/SKILL.md)（只读提问与方案权衡）、[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
 | **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
-| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式升级为**工单 PR 到集成分支，再到集成 PR**两层流程：小体量评审、平台合并优先 squash、自主 frontier 追踪与收口兜底读取远端评审 |
+| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式升级为**Ticket PR 到集成分支，再到 Spec PR**两层流程：小体量评审、平台合并优先 squash、自主 frontier 追踪、有上限异步远端评审收口与单轮 Closing PR |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
 | **中文与双语支持** | 纯英文 prompt、模板与报告 | 全局语言自适应、跨子代理语言上下文传递、核心产出模板内联双语、架构 HTML 报告双语化及国内资源加载优化 |
 | **元数据与检索** | 英文描述 | 简洁中文 frontmatter 描述，Matt 系列技能统一加 `[matt]` 前缀；`plugin.json` 补全中文检索关键词 |
@@ -55,12 +55,12 @@
 - **[`research`](./skills/productivity/research/SKILL.md)**：从 `engineering/` 迁移至 `productivity/` 覆盖代码与非代码通用调研；采用分级深度模式（窄问题默认单后台子代理，宽泛综述或多角度对比按需拆解为 2–4 路并行子代理），补齐每路 8–12 步预算、拖尾熔断、2 句话顶层结论与“未解决/分歧（Unresolved）”章节，并支持工作区落盘（默认 `.scratch/research/<topic>.md`）与无工作区对话直出自适应。
 - **[`implement-spec`](./skills/engineering/implement-spec/SKILL.md)**：
   - **修改缘由**：上游版本把所有工单分支在本地直接合并进集成分支，最后只对外开一个汇集全部改动的大型集成 PR。这会导致人工与自动化 PR 评审只能在巨型 PR 上进行（改动面过大、难以逐行覆盖、缺乏单工单级提交溯源），同时在 GitHub 等平台上指向非默认分支的 PR 不会自动关闭 issue，依赖 tracker 关闭状态还容易导致下游 frontier 停滞。
-  - **改动与收益**：在完整保留本地/离线跟踪器无 PR 合并路径、且保持零仓库耦合的前提下，为 PR 模式引入「**工单 PR → 集成分支 → 集成 PR**」两层流程：
-    - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready 工单 PR（`base = 集成分支`），避免中途半成品提交反复触发 CI 或远端评审。
+  - **改动与收益**：在完整保留本地/离线跟踪器无 PR 合并路径、且保持零仓库耦合的前提下，为 PR 模式引入「**Ticket PR → 集成分支 → Spec PR**」两层流程：
+    - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready **Ticket PR**（`base = 集成分支`），避免中途半成品提交反复触发 CI 或远端评审。
     - **维持高并发与基线新鲜度**：merger 仅等必要基础检查（不阻塞于耗时异步远端评审）即走平台 PR 合并（默认优先 squash，遵循仓库默认策略），合并后立即 `fetch` 并快进本地集成分支；编排代理自行追踪已合入工单来推进 frontier。
-    - **远端评审闭环与提交全量可追溯**：收口阶段在集成分支运行 `code-review` 时，兜底读取已合并工单 PR 上已完成的远端评审意见，并由单个全新上下文的修复子代理通过指向集成分支的收尾 PR 合入（禁止向集成分支直推）；最终集成 PR 统一列出待关闭的规格与全部工单，合入默认分支时由平台一次性关闭。
+    - **远端评审有上限收口与覆盖度披露**：收口阶段在集成分支运行 `code-review`，并与已合并 **Ticket PR** 的异步远端评审重叠等待至终态或达到上限（优先遵循仓库配置，默认 `code-review` 后补等 10–15 分钟）；区分完整覆盖、部分覆盖/失败与超时未决三类状态，先对照代码与规格核实 findings 再由单个全新修复子代理通过单轮 **Closing PR** 合入（不递归等待 Closing PR 自身异步评审，且禁止向集成分支直推）；最终 **Spec PR** 列出待关闭的规格与全部工单并显式披露覆盖缺口（存在超时未决时保持 Draft，全部进入终态后标 Ready 交由用户决策合并）。
     - **防静默降级与兼容自定义 PR 工作流**：`implement-spec` 以 `docs/agents/issue-tracker.md` 的 `Close work through PRs: yes/no` 为首要判据（由 `/setup-matt-pocock-skills` 模板按 GitHub/GitLab 默认 `yes`、本地 Markdown 默认 `no` 自动写入，并与 `/triage` 专属的 `PRs as a request surface` 解耦）；远程托管仓库若缺失该声明，会先检查 `AGENTS.md` / `CONTRIBUTING.md` 或开工前向用户确认，禁止静默降级为本地模式。PR 模式下优先遵循仓库自定义的 PR 工作流/CLI，无自定义时再使用平台原生 CLI。
-    - **与 `/implement` 的分工边界**：只需要 1 个 PR 就能评审完的常规需求，直接走 [`implement`](./skills/engineering/implement/SKILL.md)（单分支、单 PR、零多代理编排开销）；调用 `implement-spec` 本身就说明该 spec 规模较重、需要拆成多工单任务图并行推进，此时拆分为逐工单 PR 评审恰好匹配其复杂度。
+    - **与 `/implement` 的分工边界**：只需要 1 个 PR 就能评审完的常规需求，直接走 [`implement`](./skills/engineering/implement/SKILL.md)（单分支、单 PR、零多代理编排开销）；调用 `implement-spec` 本身就说明该 spec 规模较重、需要拆成多工单任务图并行推进，此时拆分为逐工单 **Ticket PR** 评审恰好匹配其复杂度。
 - **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
 
 ### 3. 全局中文友好度与双语自适应
@@ -107,6 +107,14 @@ flowchart LR
         Debug["/diagnosing-bugs (复杂故障与性能回归诊断)"]
     end
 ```
+
+### 术语说明：`/to-spec` 中的「测试入口（seam）」
+
+在 `/to-spec` 这一步，Agent 让你确认 **测试入口（seam）** 是否合理，其实是在问：**“这个功能，我们打算站在哪一层（哪个公开入口）来写测试做验收？”**（英文原词为 `seam`，请勿按字面直译为“接缝”）。确认测试入口时遵循以下三条原则：
+
+- **优先用现有的测试入口（seam）**：尽量沿用项目里本来就有的公开入口（例如现有的 HTTP API、CLI 命令或某个现成的 Service 公开方法）来测试，不要动不动为了测试新造抽象层。
+- **选尽量高层的测试入口（seam）**：尽量从更外层做黑盒测试（例如直接测 API 入口或顶层用例函数），而不是拆开去测一堆内部私有函数，这样以后重构内部代码时，测试不会跟着全碎。
+- **数量越少越好，理想是 1 个**：一个需求最好能通过同一个公开入口测完整条链路，而不是散落在四五个内部模块里各写一堆零碎测试。
 
 ## 安装与初始化
 
@@ -226,8 +234,8 @@ bash scripts/link-skills.sh
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**：为当前仓库初始化工程技能配置（issue tracker、triage 标签、领域文档布局），每个仓库首次使用前运行一次。
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成结构化 spec 并发布到 issue tracker（内联双语模板）。不再重复访谈，只归纳已确认的内容。
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单（内联双语模板），明确声明阻塞关系，支持本地文件或 issue tracker 原生阻塞链接。
-- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的 seam 上驱动 `/tdd`，并在提交前以 `/code-review` 收尾；适合单 PR 即可评审交付的常规需求。
-- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 integration branch 上按就绪 frontier 并行运行 implementer subagent，PR 模式下通过逐工单 PR（优先 squash）合入集成分支并在收口时兜底读取已完成的远端评审意见，离线模式下保留本地合并路径。
+- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的测试入口（seam）上驱动 `/tdd`，并在提交前以 `/code-review` 收尾；适合单 PR 即可评审交付的常规需求。
+- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 integration branch 上按就绪 frontier 并行运行 implementer subagent，PR 模式下通过逐工单 **Ticket PR**（优先 squash）合入集成分支、收口阶段对异步远端评审有上限等待并单轮 **Closing PR** 修复、最终经 **Spec PR** 交付，离线模式下保留本地合并路径。
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：将超过单次会话上下文容量的大型模糊工作规划为 issue tracker 上的决策工单地图，逐个消解不确定性，直到实现路径清晰。
 - **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话结束后复盘并按严重程度提出改进 Agent 环境的建议（导航指针、自动化检查、编码规范、steering 文件与工具链）。
 
@@ -237,7 +245,7 @@ bash scripts/link-skills.sh
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**：针对疑难 bug 与性能回归的分阶段诊断循环：先建立能稳定复现的红测反馈回路，再最小化、假设、插桩、修复并补齐回归测试。
 - **[tdd](./skills/engineering/tdd/SKILL.md)**：基于 red-green-refactor 循环的测试驱动开发纪律，每次推进一个纵向切片，聚焦行为接口而非实现细节。
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型，对照 glossary 质疑模糊术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
-- **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律与词汇表，把复杂行为隐藏在小接口与清晰 seam 之后，确保通过接口可测试。
+- **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律与词汇表，把复杂行为隐藏在小接口与清晰测试入口（seam）之后，确保通过接口可测试。
 - **[code-review](./skills/engineering/code-review/SKILL.md)** `[增强]`：从指定基线（含未提交修改与未追踪文件）做只读双轴审查：**Standards**（并行检查 Quality 与 Fowler smell 基线、Code Reuse 与跨仓库工具复用、Efficiency，轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec），最多 4 个并行 subagent 互不污染。
 - **[pr](./skills/engineering/pr/SKILL.md)**：规范 Pull Request 正文结构（内联双语）：用最小可视化摘要讲清改动，附上改动前后运行证据，并给出 merge 风险判断（单向门/双向门及影响半径）。
 - **[wizard](./skills/engineering/wizard/SKILL.md)**：生成交互式 bash 向导（双语注释与提示），引导人类完成只有人能处理的步骤（基础设施配置、凭据与 CI secret 注入、第三方控制台操作或一次性迁移）。
