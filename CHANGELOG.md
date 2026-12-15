@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.7
+
+### Patch Changes
+
+- [`a2d2ca1`](https://github.com/BanShan-Alec/skills/commit/a2d2ca1) - 强化 `implement-spec` PR 模式判定防静默降级机制（以 `Close work through PRs: yes/no` 为首要判据，远程 tracker 缺声明时先查仓库 `AGENTS.md` / `CONTRIBUTING.md` 或开工前向用户确认，Step 1 显式落定模式且 PR 模式下不中途手动关单，兼容仓库自定义 PR 工作流/CLI）；在 `setup-matt-pocock-skills` 三个 `issue-tracker` 模板中补齐 `Close work through PRs` 默认值并与 `/triage` 专属 `PRs/MRs as a request surface` 解耦；同步更新 `GLOSSARY.md`、相关文档与 `README.md`（补充 `/implement` 与 `/implement-spec` 分工边界）。
+
 ## 1.5.6
 
 ### Patch Changes
