@@ -23,24 +23,21 @@ A pull request targeting the integration branch that delivers a single ticket du
 _Avoid_: Issue PR
 
 **Spec PR**:
-The single pull request targeting the default branch that ships an entire spec from the integration branch, links all merged **Ticket PRs** (and any **Closing PR**), and carries the closing keywords for the spec and every child ticket.
+The single pull request targeting the default branch that ships an entire spec from the integration branch, links all merged **Ticket PRs** (and any fallback closeout PR), and carries the closing keywords for the spec and every child ticket.
 _Avoid_: integration PR
-
-**Closing PR**:
-A single-pass pull request targeting the integration branch that lands all verified fixes from `/implement-spec` closeout (`code-review` plus verified asynchronous remote review findings).
 
 **Asynchronous remote review**:
 A non-blocking remote review or automated code-review job triggered on a pull request that finishes independently of required baseline checks.
 
 **Review coverage**:
-Whether a settled **Asynchronous remote review** evaluated the full intended diff (`complete`) or ended with gaps (`partial` or `failed`), distinct from an unsettled review that is still queued or in progress.
+Binary verdict across all merged **Ticket PRs**' **Asynchronous remote reviews** at `/implement-spec` closeout: `complete` (every merged **Ticket PR** finished with full coverage, or the repository has no asynchronous remote reviews, allowing the **Spec PR** to turn ready) vs `incomplete / gaps` (any **Ticket PR** timed out still running, failed, or ended with partial coverage, keeping the **Spec PR** in draft with gaps disclosed).
 
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-- A **Spec PR** aggregates one or more **Ticket PRs** and at most one **Closing PR** on the integration branch
+- A **Spec PR** aggregates one or more **Ticket PRs** on the integration branch
 
 ## Flagged ambiguities
 
@@ -48,4 +45,4 @@ Whether a settled **Asynchronous remote review** evaluated the full intended dif
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - `PRs as a request surface` vs `Close work through PRs` in `docs/agents/issue-tracker.md`. Resolved: `PRs as a request surface` (or `MRs as a request surface`) applies only to `/triage` (whether external PRs enter the triage queue); `Close work through PRs` controls `/implement-spec` delivery mode (`PR mode` vs `local mode`) and is independent of triage.
 - "integration PR" vs "Spec PR", and "Issue PR" vs "Ticket PR". Resolved: use **Ticket PR** for per-ticket PRs into the integration branch and **Spec PR** for the final PR into the default branch.
-- "completed remote review comments" in `/implement-spec` step 7 conflated two things: reviews that happened to finish before polling vs all **Ticket PR** reviews having settled, and a finished job (`partial` or `failed`) vs full **Review coverage**. Resolved: distinguish unsettled (timed out / in progress) from terminal outcomes (`complete`, `partial`, `failed`) and disclose coverage gaps explicitly.
+- "completed remote review comments" in `/implement-spec` step 7 conflated partial/failed jobs and timed-out jobs with full coverage. Resolved: collapse closeout settlement into a binary **Review coverage** verdict (`complete` vs `incomplete / gaps`), keeping the **Spec PR** in draft whenever any gap or timeout remains and disclosing all gaps explicitly.
