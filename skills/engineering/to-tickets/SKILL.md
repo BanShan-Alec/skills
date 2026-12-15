@@ -84,9 +84,9 @@ Do NOT close or modify any parent issue.
 
 <issue-template>
 
-## Parent / 父工单
+## Parent / 父工单 (optional)
 
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+The parent issue's title followed by its reference on the tracker (omit this section when there is no parent issue).
 
 ## What to build / 目标功能
 
