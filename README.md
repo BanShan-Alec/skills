@@ -56,9 +56,9 @@
 - **[`implement-spec`](./skills/engineering/implement-spec/SKILL.md)**：
   - **修改缘由**：上游版本把所有工单分支在本地直接合并进集成分支，最后只对外开一个汇集全部改动的大型集成 PR。这会导致人工与自动化 PR 评审只能在巨型 PR 上进行（改动面过大、难以逐行覆盖、缺乏单工单级提交溯源），同时在 GitHub 等平台上指向非默认分支的 PR 不会自动关闭 issue，依赖 tracker 关闭状态还容易导致下游 frontier 停滞。
   - **改动与收益**：在完整保留本地/离线跟踪器无 PR 合并路径、且保持零仓库耦合的前提下，将 PR 模式细则按渐进披露拆入 [`PR-MODE.md`](./skills/engineering/implement-spec/PR-MODE.md)，形成精简的两层流程（**Ticket PR → 集成分支 → Spec PR**）：
-    - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready **Ticket PR**（`base = 集成分支`，标题或正文带工单引用），避免中途半成品提交反复触发 CI 或远端评审。
-    - **串行合并与事实源推导 frontier**：fresh merger 串行合入集成分支，仅等必要基础检查即走平台 PR 合并（默认优先 squash，遵循仓库默认策略），合并后立即 `fetch` 并快进本地集成分支；首个工单合入后由编排代理创建唯一 Draft **Spec PR**；编排代理直接根据 issue 依赖图与已合入的 **Ticket PR** / 集成分支提交推导 frontier，不依赖易失上下文账本。
-    - **异步评审二元收口与默认直推修复**：收口阶段在集成分支运行 `code-review`；若仓库无异步远端评审则直接跳过等待，否则重叠等待至上限并先核实 findings 再由单个全新修复子代理本地验证后直接 push 到集成分支（仅在仓库禁止直推时降级开单轮 PR 合并）；最终重写 **Spec PR** 正文、评论 `code-review` 报告，并执行严格二元门禁（全部 **Ticket PR** 远端评审完整覆盖才转 Ready，存在任何缺口、失败或超时一律保持 Draft 并明示缺口）。
+    - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready **Ticket PR**（`base = 集成分支`，标题带上工单号锚点），避免中途半成品提交反复触发 CI 或远端评审。
+    - **串行合并与事实源推导 frontier**：fresh merger 串行合入集成分支（仅在冲突或分支保护要求 up-to-date 时先同步再等基础检查），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立即 `fetch` 并快进本地集成分支；首个工单合入后由编排代理创建唯一 Draft **Spec PR**；编排代理直接从静态依赖图与本地 `git log` 推导 frontier，不依赖易失上下文账本。
+    - **异步评审二元收口与默认直推修复**：收口阶段在集成分支运行 `code-review`；若仓库无异步远端评审则直接跳过等待，否则对未终态 PR 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证并直接 push 到集成分支（仅在仓库禁止直推时降级开单轮 PR 合并，不再递归等待评审）；最终重写 **Spec PR** 正文、评论 `code-review` 报告，并按严格二元 **Review coverage** 门禁决定转 Ready 或保持 Draft。
     - **防静默降级与兼容自定义 PR 工作流**：`implement-spec` 以 `docs/agents/issue-tracker.md` 的 `Close work through PRs: yes/no` 为首要判据（由 `/setup-matt-pocock-skills` 模板按 GitHub/GitLab 默认 `yes`、本地 Markdown 默认 `no` 自动写入，并与 `/triage` 专属的 `PRs as a request surface` 解耦）；远程托管仓库若缺失该声明，会先检查 `AGENTS.md` / `CONTRIBUTING.md` 或开工前向用户确认，禁止静默降级为本地模式。PR 模式下优先遵循仓库自定义的 PR 工作流/CLI，无自定义时再使用平台原生 CLI。
     - **与 `/implement` 的分工边界**：只需要 1 个 PR 就能评审完的常规需求，直接走 [`implement`](./skills/engineering/implement/SKILL.md)（单分支、单 PR、零多代理编排开销）；调用 `implement-spec` 本身就说明该 spec 规模较重、需要拆成多工单任务图并行推进，此时拆分为逐工单 **Ticket PR** 评审恰好匹配其复杂度。
 - **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
