@@ -2,6 +2,8 @@
 
 Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations.
 
+**Close work through PRs: yes.** _(Controls `/implement-spec` PR mode; set to `no` only if this repo lands spec work directly on branches without merge requests. Independent of the `/triage` request-surface flag below.)_
+
 ## Conventions
 
 - **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
@@ -16,7 +18,7 @@ Infer the repo from `git remote -v`; `glab` does this automatically when run ins
 
 ## Merge requests as a triage surface
 
-**MRs as a request surface: no.** _(Set to `yes` if this repo treats external merge requests as feature requests; `/triage` reads this flag.)_
+**MRs as a request surface: no.** _(Set to `yes` if this repo treats external merge requests as feature requests; `/triage` reads this flag only, and it does not disable `/implement-spec` PR mode.)_
 
 When set to `yes`, MRs run through the same labels and states as issues, using the `glab mr` equivalents:
 

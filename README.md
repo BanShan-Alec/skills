@@ -59,6 +59,8 @@
     - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready 工单 PR（`base = 集成分支`），避免中途半成品提交反复触发 CI 或远端评审。
     - **维持高并发与基线新鲜度**：merger 仅等必要基础检查（不阻塞于耗时异步远端评审）即走平台 PR 合并（默认优先 squash，遵循仓库默认策略），合并后立即 `fetch` 并快进本地集成分支；编排代理自行追踪已合入工单来推进 frontier。
     - **远端评审闭环与提交全量可追溯**：收口阶段在集成分支运行 `code-review` 时，兜底读取已合并工单 PR 上已完成的远端评审意见，并由单个全新上下文的修复子代理通过指向集成分支的收尾 PR 合入（禁止向集成分支直推）；最终集成 PR 统一列出待关闭的规格与全部工单，合入默认分支时由平台一次性关闭。
+    - **防静默降级与兼容自定义 PR 工作流**：`implement-spec` 以 `docs/agents/issue-tracker.md` 的 `Close work through PRs: yes/no` 为首要判据（由 `/setup-matt-pocock-skills` 模板按 GitHub/GitLab 默认 `yes`、本地 Markdown 默认 `no` 自动写入，并与 `/triage` 专属的 `PRs as a request surface` 解耦）；远程托管仓库若缺失该声明，会先检查 `AGENTS.md` / `CONTRIBUTING.md` 或开工前向用户确认，禁止静默降级为本地模式。PR 模式下优先遵循仓库自定义的 PR 工作流/CLI，无自定义时再使用平台原生 CLI。
+    - **与 `/implement` 的分工边界**：只需要 1 个 PR 就能评审完的常规需求，直接走 [`implement`](./skills/engineering/implement/SKILL.md)（单分支、单 PR、零多代理编排开销）；调用 `implement-spec` 本身就说明该 spec 规模较重、需要拆成多工单任务图并行推进，此时拆分为逐工单 PR 评审恰好匹配其复杂度。
 - **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
 
 ### 3. 全局中文友好度与双语自适应
@@ -224,8 +226,8 @@ bash scripts/link-skills.sh
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**：为当前仓库初始化工程技能配置（issue tracker、triage 标签、领域文档布局），每个仓库首次使用前运行一次。
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成结构化 spec 并发布到 issue tracker（内联双语模板）。不再重复访谈，只归纳已确认的内容。
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单（内联双语模板），明确声明阻塞关系，支持本地文件或 issue tracker 原生阻塞链接。
-- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的 seam 上驱动 `/tdd`，并在提交前以 `/code-review` 收尾。
-- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：在单个 integration branch 上自动推进整份 spec，将工单视作任务图在就绪 frontier 上并行运行 implementer subagent；PR 模式下通过工单 PR（优先 squash）合入集成分支并在收口时兜底读取已完成的远端评审意见，离线模式下保留本地合并路径。
+- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的 seam 上驱动 `/tdd`，并在提交前以 `/code-review` 收尾；适合单 PR 即可评审交付的常规需求。
+- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 integration branch 上按就绪 frontier 并行运行 implementer subagent，PR 模式下通过逐工单 PR（优先 squash）合入集成分支并在收口时兜底读取已完成的远端评审意见，离线模式下保留本地合并路径。
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：将超过单次会话上下文容量的大型模糊工作规划为 issue tracker 上的决策工单地图，逐个消解不确定性，直到实现路径清晰。
 - **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话结束后复盘并按严重程度提出改进 Agent 环境的建议（导航指针、自动化检查、编码规范、steering 文件与工具链）。
 

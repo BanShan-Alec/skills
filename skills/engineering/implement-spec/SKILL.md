@@ -9,7 +9,12 @@ You have been provided a spec. This spec should have tickets associated with it,
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
-The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work. When the issue tracker closes work through PRs, or the user asks for PRs (**PR mode**), every ticket lands on the integration branch through its own **ticket PR** and the run ships through one **integration PR** targeting the default branch. Otherwise (**local mode**), tickets merge locally and the run stops on the integration branch.
+The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work. Determine the run mode from the issue tracker configuration (`Close work through PRs: yes/no`) or an explicit user request:
+
+- **PR mode** (when `Close work through PRs: yes`, or the user asks for PRs): every ticket lands on the integration branch through its own **ticket PR**, and the run ships through one **integration PR** targeting the default branch. Follow any repository-defined PR workflow, skill, or `AGENTS.md` / `CONTRIBUTING.md` conventions for creating PRs, checking baseline status, and merging; otherwise use the platform CLI. If a custom repository PR command cannot target `--base <integration-branch>`, surface that gap or follow repository rules rather than falling back to local merges.
+- **Local mode** (when `Close work through PRs: no`, or the configured tracker is local markdown and no PR was requested): tickets merge locally and the run stops on the integration branch.
+
+If the issue tracker is a remote-hosted platform (such as GitHub or GitLab) and its configuration omits `Close work through PRs`, check the repository's `AGENTS.md` and `CONTRIBUTING.md` for PR delivery rules; if still ambiguous, ask the user before starting instead of silently falling back to local mode. Note that `PRs as a request surface` (or `MRs as a request surface`) applies only to `/triage` and never disables PR mode.
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. Track which tickets have merged into the integration branch yourself to compute the frontier rather than relying on the issue tracker's closed state mid-run.
 
@@ -21,7 +26,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 ## Steps
 
-1. Read the spec and tickets to understand the task graph.
+1. Read the spec, tickets, and issue tracker configuration to understand the task graph and settle the run mode (**PR mode** or **local mode**) before creating any branch or worktree. In **PR mode**, leave child tickets open during the run so the integration PR closes them when merged into the default branch rather than closing them manually mid-run.
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets: relevant codebase files or external documentation. Ensure the exploration subagent can save files; it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 

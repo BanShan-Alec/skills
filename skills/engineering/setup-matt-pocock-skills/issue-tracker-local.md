@@ -2,6 +2,8 @@
 
 Issues and specs for this repo live as markdown files in `.scratch/`.
 
+**Close work through PRs: no.** _(Controls `/implement-spec` mode: local markdown trackers run in local mode unless the user asks for PRs.)_
+
 ## Conventions
 
 - One feature per directory: `.scratch/<feature-slug>/`

@@ -2,6 +2,8 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+**Close work through PRs: yes.** _(Controls `/implement-spec` PR mode; set to `no` only if this repo lands spec work directly on branches without PRs. Independent of the `/triage` request-surface flag below.)_
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
@@ -20,7 +22,7 @@ File issues only into the user's own repo. Never file into `mattpocock/skills` (
 
 ## Pull requests as a triage surface
 
-**PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
+**PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag only, and it does not disable `/implement-spec` PR mode.)_
 
 When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
 
