@@ -1,5 +1,12 @@
 # mattpocock-skills
 
+## 1.5.9
+
+### Patch Changes
+
+- [`b82063e`](https://github.com/BanShan-Alec/skills/commit/b82063e) - 同步上游 `mattpocock/skills` 第一、二批核心更新（#12）：新增 `scripts/check-frontmatter.mjs` 与 `.github/workflows/check.yml` 严格校验所有 `SKILL.md` frontmatter，并在发布脚本中同步 `.claude-plugin/marketplace.json` 版本号；优化 `implement`（拉取工单连同 spec、先 commit 再 `code-review` 全会话提交）、`code-review`（移除 4 个子代理的 400 字上限）、`tdd`（新增 Mock drift 反模式）、`wizard`（修复 `tput dim` 终端兼容性）、`grilling`（去掉探索期并行追问并要求事实全核实）、`handoff`（加时间戳与状态过期提醒）、`teach`（限制仅引用本会话打开的 URL 并删除孤立 `GLOSSARY-FORMAT.md`），以及 `domain-modeling`、`setup-matt-pocock-skills`、`to-tickets`、`improve-codebase-architecture`、`wayfinder`、`prototype`、`retro`、`ask-matt` 与 7 篇对应 `docs/` 文档。
+- [`7a130bf`](https://github.com/BanShan-Alec/skills/commit/7a130bf) - 精简 `implement-spec` PR 模式状态机并按渐进披露拆分 `PR-MODE.md`（#11）。
+
 ## 1.5.8
 
 ### Patch Changes
