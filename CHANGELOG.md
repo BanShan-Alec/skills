@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.8
+
+### Patch Changes
+
+- [`a7e6ce8`](https://github.com/BanShan-Alec/skills/commit/a7e6ce8) - 优化 `implement-spec` 第 7/8 步异步远程评审收口语义与门禁：保持工具无关并委托仓库评审规则，与 `code-review` 重叠执行有上限等待（优先遵循仓库上限，默认 10-15 分钟），区分完整覆盖、部分覆盖/失败与超时未决三类状态，先对照代码与规格核实 findings 再经单轮 `Closing PR` 合入（不递归等待 `Closing PR` 自身异步评审），并在 `Spec PR` 上显式披露覆盖缺口（存在超时未决时保持 Draft，全部进入终态后标 Ready 交由用户决策合并）；全仓统一 `Ticket PR` / `Spec PR` / `Closing PR` 术语并同步 `GLOSSARY.md`、`docs/engineering/implement-spec.md`、`ask-matt` 与各级 `README.md`。
+
 ## 1.5.7
 
 ### Patch Changes
