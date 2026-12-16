@@ -122,23 +122,23 @@ flowchart TB
 - **一个 PR 就能审完的常规需求，直接走 `/implement`**。单分支、跑 `/tdd`、提交前跑 `/code-review`，一个 PR 搞定，零多代理编排开销。
 - **需要调用 `/implement-spec` 的，前提就是这个 spec 已经重到必须拆成多工单任务图、靠多子代理并行推进**。
 
-到了这个体量，上游原本“所有工单本地直合集成分支、最后只开一个巨型集成 PR”的做法就显得太粗了。所以我给 `/implement-spec` 保留了本地/离线无 PR 路径的同时，为基于 PR 的仓库补了一套**两层 PR 模式**（保持完全通用，不绑死任何特定仓库的 CI 或评审工具）：
+到了这个体量，上游原本“所有工单本地直合集成分支、最后只开一个巨型集成 PR”的做法就显得太粗了。所以我给 `/implement-spec` 保留了本地/离线无 PR 路径的同时，按渐进披露原则把 PR 模式细则独立拆进 `PR-MODE.md`（本地模式零加载），形成一套精简的**两层 PR 模式（Ticket PR → 集成分支 → Spec PR）**，且保持完全通用，不绑死任何特定仓库的 CI 或评审工具：
 
-- 每张工单在独立 worktree 走完 TDD、合入最新集成分支并确认本地验证通过后，一次性 push 并直接开 Ready 工单 PR（`base = 集成分支`），避免中途半成品提交反复触发远端检查。
-- 合并子代理只等必要的基础检查（不卡在耗时较长的异步远端评审上），经平台 PR 合并（默认优先 squash，遵循仓库默认策略），合并后立刻 `fetch` 并快进本地集成分支，保证下游新起的 worktree 站在最新基线上；编排代理自行追踪已合入工单来推进 frontier。
-- 全部工单合完后，在集成分支跑一次 `/code-review`，同时兜底检查已合并工单 PR 上已完成的远端评审意见，修复统一走一个指向集成分支的收尾 PR（不向集成分支直推）；最终集成 PR 统一声明待关闭的规格与全部工单，等合入默认分支时由平台一次性关闭。
+- 每张工单在独立 worktree 走完 TDD、合入最新集成分支并确认本地验证通过后，一次性 push 并直接开 Ready **Ticket PR**（`base = 集成分支`，标题带上工单号锚点），避免中途半成品提交反复触发远端检查。
+- 合并子代理严格串行合入（仅在存在冲突或分支保护要求 up-to-date 时先同步再等基础检查，不等慢速异步远端评审），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立刻 `fetch` 并快进本地集成分支；首个 **Ticket PR** 合入后由编排代理创建唯一 Draft **Spec PR**；后续 frontier 直接由静态依赖图与本地 `git log` 推导，不依赖易受上下文压缩影响的内存账本。
+- 全部工单合完后，在集成分支跑一次 `/code-review`；若仓库无异步远端评审则直接跳过等待，否则对未终态 **Ticket PR** 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证并**直接 push 到集成分支**（不再额外开收尾 PR）；最终重写 **Spec PR** 正文（统一声明待关闭的规格与全部工单）、贴上 `code-review` 报告评论，并按严格二元 **Review coverage** 门禁决定转 Ready（全部完整覆盖）还是保留 Draft（存在任何缺口或超时）。
 - 顺手在 `/setup-matt-pocock-skills` 的 GitHub/GitLab/Local 模板里补齐了 `Close work through PRs: yes/no` 显式字段（与 `/triage` 专属的 `PRs as a request surface` 彻底解耦），防止代理在远程仓库上误判回本地模式。
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
 flowchart LR
-    T1["工单 worktree A\n(/tdd + 本地验证)"] --> PR1["Ready 工单 PR #1\n(base = 集成分支)"]
-    T2["工单 worktree B\n(/tdd + 本地验证)"] --> PR2["Ready 工单 PR #2\n(base = 集成分支)"]
-    PR1 -->|"基础检查通过 → 平台 squash 合并\n立即 fetch 快进本地集成分支"| Int["集成分支"]
-    PR2 -->|"基础检查通过 → 平台 squash 合并\n立即 fetch 快进本地集成分支"| Int
-    Int --> CR["Step 7: 本地 /code-review\n+ 兜底读取已合并工单 PR 远端评审"]
-    CR --> FixPR["收尾修复 PR\n(base = 集成分支，禁止直推)"]
-    FixPR --> IntPR["集成 PR (base = main)\n统一 Closes 规格与全部子工单"]
+    T1["工单 worktree A\n(/tdd + 本地验证)"] --> PR1["Ready Ticket PR #1\n(base = 集成分支，标题含工单号)"]
+    T2["工单 worktree B\n(/tdd + 本地验证)"] --> PR2["Ready Ticket PR #2\n(base = 集成分支，标题含工单号)"]
+    PR1 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地集成分支"| Int["集成分支\n(git log 即 frontier 事实源)"]
+    PR2 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地集成分支"| Int
+    Int --> CR["Step 7: 本地 /code-review\n+ 异步远端评审二元结算"]
+    CR --> Fix["单一修复子代理\n(本地验证后直推集成分支)"]
+    Fix --> SpecPR["Spec PR (base = main)\n重写正文 + 评论报告 + 二元 Ready 门禁"]
 ```
 
 ### 2. `/research` 迁出工程目录，改为分级并行调研
@@ -179,7 +179,7 @@ flowchart LR
  ├── engineering/
 -│   └── research/            # 迁入 productivity，改为分级并行通用调研
  │   ├── code-review/         # 升级为最多 4 路并行 + 覆盖未提交改动
- │   ├── implement-spec/      # PR 模式引入两层工单 PR + 防静默降级
+ │   ├── implement-spec/      # PR 模式拆出 PR-MODE.md + 两层 PR + 二元门禁 + 防静默降级
  │   └── ...
  ├── productivity/
 +│   ├── brainstorming/       # [新增] 模糊想法开放探索前门

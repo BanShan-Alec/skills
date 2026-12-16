@@ -23,7 +23,7 @@ A pull request targeting the integration branch that delivers a single ticket du
 _Avoid_: Issue PR
 
 **Spec PR**:
-The single pull request targeting the default branch that ships an entire spec from the integration branch, links all merged **Ticket PRs** (and any fallback closeout PR), and carries the closing keywords for the spec and every child ticket.
+The single pull request targeting the default branch that ships an entire spec from the integration branch, links all merged **Ticket PRs**, and carries the closing keywords for the spec and every child ticket.
 _Avoid_: integration PR
 
 **Asynchronous remote review**:

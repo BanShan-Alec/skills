@@ -36,11 +36,11 @@ Follow any repository-defined review check commands, coverage rules, wait limits
    - `complete`: every merged **Ticket PR** finished with full coverage (or the repository has no asynchronous remote reviews).
    - `incomplete / gaps`: one or more merged **Ticket PRs** timed out still running, failed, or ended with partial coverage. Keep any produced findings and record each gap rather than retrying in a loop.
 4. **Verify before fixing**: verify remote review findings against the code and spec (following repository review discipline and any decision ledger), passing only verified issues alongside `code-review` findings and recording evidence when dismissing false positives or spec-conflicting suggestions.
-5. **Single-pass closeout landing**: once the fix subagent confirms local verification passes, push the fix directly to the integration branch. Only if the repository forbids direct pushes to the integration branch, land the fix through one fallback PR targeting the integration branch using the **Platform merge sequence** above. Do not wait for any asynchronous remote review on that fallback PR; proceed directly to **Finalizing the Spec PR** using the **Review coverage** verdict already determined in item 3.
+5. **Single-pass closeout landing**: once the fix subagent confirms local verification passes, push the fix directly to the integration branch and proceed directly to **Finalizing the Spec PR**.
 
 ## Finalizing the Spec PR
 
-1. Rewrite the **Spec PR** body (keeping closing references for the spec and every child ticket so the platform closes them when merged into the default branch), link every merged **Ticket PR** (and any fallback closeout PR), and disclose any `incomplete / gaps` items in both the **Spec PR** body and the final report.
+1. Rewrite the **Spec PR** body (keeping closing references for the spec and every child ticket so the platform closes them when merged into the default branch), link every merged **Ticket PR**, and disclose any `incomplete / gaps` items in both the **Spec PR** body and the final report.
 2. Comment the `code-review` reports on the **Spec PR**.
 3. Apply the binary ready gate:
    - if **Review coverage** is `complete`, mark the **Spec PR** ready for review;

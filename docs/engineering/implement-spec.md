@@ -66,7 +66,7 @@ On GitHub, a PR targeting an integration branch (not the default branch) does no
 
 **Why did the Spec PR stay in draft, or why weren't late remote review comments fixed automatically?**
 
-To keep the task graph moving, each **Ticket PR** merges serially once required baseline checks pass, independent of slow asynchronous remote reviews. At closeout, if the repository has no declared remote reviews and the earliest merged **Ticket PR** shows no review bot activity, waiting is skipped immediately. Otherwise the orchestrator batches a check after `code-review`, polls only unsettled **Ticket PRs** on a backoff interval up to the wait limit (defaulting to 10-15 minutes after `code-review`), verifies findings against code and spec, and pushes verified fixes directly to the integration branch after local verification (falling back to a single PR only if direct pushes are forbidden, without waiting for another remote review). A strict binary **Review coverage** gate then decides the **Spec PR** state:
+To keep the task graph moving, each **Ticket PR** merges serially once required baseline checks pass, independent of slow asynchronous remote reviews. At closeout, if the repository has no declared remote reviews and the earliest merged **Ticket PR** shows no review bot activity, waiting is skipped immediately. Otherwise the orchestrator batches a check after `code-review`, polls only unsettled **Ticket PRs** on a backoff interval up to the wait limit (defaulting to 10-15 minutes after `code-review`), verifies findings against code and spec, and pushes verified fixes directly to the integration branch after local verification. A strict binary **Review coverage** gate then decides the **Spec PR** state:
 
 | Review coverage | Spec PR outcome |
 | --- | --- |
