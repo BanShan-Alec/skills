@@ -8,7 +8,7 @@ Two-axis, read-only review of the changes since a fixed point the user supplies:
 
 - **Standards** (engineering quality, 1 or 2 parallel sub-agents depending on the diff):
   - **Quality & Reuse**: does the code follow this repo's documented coding standards, Fowler's code smell baseline, and sound structural clarity, and does it avoid duplicating logic or reimplementing existing repo helpers and utilities?
-  - **Efficiency**: does the diff introduce unnecessary allocations, redundant work, unbatched loops, N+1 I/O, missed concurrency, or redundant UI re-renders?
+  - **Efficiency**: does the diff introduce concrete performance or resource bottlenecks?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
 All sub-agents run **in parallel** (at most **3** total) with a fresh context window so they don't pollute each other's reasoning, then this skill aggregates their findings without editing any files.
@@ -59,6 +59,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
+**Efficiency baseline** (concrete performance or resource bottlenecks to flag, skipping speculative micro-optimizations): unnecessary allocations or redundant computations, loops that can be batched, N+1 queries or inefficient file/network I/O, missed concurrency opportunities, and unnecessary UI re-renders.
+
 ### 4. Choose concurrency and spawn parallel sub-agents
 
 Choose the Standards concurrency based on the diff's nature and complexity (no rigid file or line threshold), then issue all applicable sub-agent calls together in the foreground:
@@ -71,14 +73,14 @@ If the spec is missing, skip the **Spec** sub-agent (running 1 or 2 sub-agents t
 **Standards (Quality & Reuse) sub-agent prompt** (or single **Standards** sub-agent in 2-way mode) should include:
 
 - Both diff commands (`git diff --merge-base <fixed-point>` and `git ls-files --others --exclude-standard`) and the commit list.
-- The list of standards-source files found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
+- The list of standards-source files found in step 3, **plus the smell baseline from step 3** pasted in full (and in **2-way mode**, the **Efficiency baseline** from step 3 as well).
 - The brief: "Report, per file/hunk where relevant: (a) every place the diff violates a documented standard (cite the standard file + rule); (b) any baseline smell or structural clarity issue (unnecessary deep nesting, poor function decomposition, leaky abstractions: name it and quote the hunk); and (c) duplicated logic across hunks/files or existing utilities, helpers, or components already in the repository that the diff reimplemented. For every new standalone helper, utility, or component introduced in the diff, search the repository to verify whether an existing implementation can be reused, cite the exact existing file path and symbol name when found (verify it exists; never guess), and state the reuse-check outcome explicitly in your report even when no duplication is found. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, while smells, clarity, and reuse findings are judgement calls, and a documented repo standard overrides them. Skip anything tooling enforces and omit trivial nitpicks or false positives. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese)."
-- In **2-way mode**, also append to the brief: "Also inspect the diff for concrete performance or resource efficiency issues (unnecessary allocations or redundant computations, unbatched loops, N+1 or inefficient I/O, missed concurrency, unnecessary UI re-renders), quoting the hunk, naming the bottleneck pattern, and stating a concrete fix direction."
+- In **2-way mode**, also append to the brief: "Also check the pasted Efficiency baseline, quoting the hunk, naming the bottleneck pattern, and stating a concrete fix direction."
 
 **Efficiency sub-agent prompt** (3-way mode only) should include:
 
-- Both diff commands and the commit list, plus the list of standards-source files found in step 3.
-- The brief: "Inspect the diff for concrete performance or resource efficiency issues: unnecessary allocations or redundant computations, loops that can be batched, N+1 query or inefficient file/network I/O patterns, missed concurrency opportunities, and unnecessary UI re-renders. For every finding, quote the diff hunk, name the bottleneck pattern, and state a concrete fix direction. Repo standards override; skip speculative micro-optimizations, false positives, and anything tooling enforces. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese)."
+- Both diff commands, the commit list, the standards-source files from step 3, **plus the Efficiency baseline from step 3** pasted in full.
+- The brief: "Inspect the diff against the pasted Efficiency baseline. For every finding, quote the diff hunk, name the bottleneck pattern, and state a concrete fix direction. Repo standards override; skip speculative micro-optimizations, false positives, and anything tooling enforces. Report in the user's language (if the conversation is in Chinese, provide findings in professional technical Chinese)."
 
 **Spec sub-agent prompt** should include:
 
