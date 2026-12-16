@@ -1,5 +1,12 @@
 # mattpocock-skills
 
+## 1.5.10
+
+### Patch Changes
+
+- [`c28cf77`](https://github.com/BanShan-Alec/skills/commit/c28cf77) - 将 `code-review` 从固定 4 路并行收拢为自适应 2-3 路并行（#14）：默认 2 路（`Standards` + `Spec`），复杂运行时改动按需拆出独立 `Efficiency` 升至 3 路；合并 `Quality & Reuse` 并强制跨仓复用检索核验，收拢 `Efficiency baseline` 至 Step 3 单一定义去重，并同步文档、路由器与掘金博客。
+- [`f383fb5`](https://github.com/BanShan-Alec/skills/commit/f383fb5) - 移除 `implement-spec` PR 模式中的 `fallback PR` 降级路径（#13）：Step 7 收口修复统一本地验证后直推集成分支，PR 模式仅保留 **Ticket PR** 与 **Spec PR**，并同步更新术语表、文档、README 与掘金博客。
+
 ## 1.5.9
 
 ### Patch Changes
