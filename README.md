@@ -20,7 +20,7 @@
 | **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **30 个正式发布技能**（`engineering/` 19 + `productivity/` 11），移除 `in-progress/` 与 `misc/` |
 | **新增技能** | 无 | 新增 [`ask`](./skills/productivity/ask/SKILL.md)（只读提问与方案权衡）、[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
 | **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
-| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式采用**Ticket PR 到集成分支，再到 Spec PR**两层流程（细则按需加载于 `PR-MODE.md`）：小体量评审、串行平台合并优先 squash、基于仓库事实源推导 frontier、异步远端评审二元门禁与默认直推收口 |
+| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式采用**Ticket PR 到集成分支，再到 Spec PR**两层流程（细则按需加载于 `PR-MODE.md`）：小体量评审、串行平台合并优先 squash、基于仓库事实源推导 frontier、异步远端评审二元门禁与直推收口 |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
 | **中文与双语支持** | 纯英文 prompt、模板与报告 | 全局语言自适应、跨子代理语言上下文传递、核心产出模板内联双语、架构 HTML 报告双语化及国内资源加载优化 |
 | **元数据与检索** | 英文描述 | 简洁中文 frontmatter 描述，Matt 系列技能统一加 `[matt]` 前缀；`plugin.json` 补全中文检索关键词 |
@@ -58,7 +58,7 @@
   - **改动与收益**：在完整保留本地/离线跟踪器无 PR 合并路径、且保持零仓库耦合的前提下，将 PR 模式细则按渐进披露拆入 [`PR-MODE.md`](./skills/engineering/implement-spec/PR-MODE.md)，形成精简的两层流程（**Ticket PR → 集成分支 → Spec PR**）：
     - **小体量评审与减少无效触发**：每个 implementer 在独立 worktree 完成 TDD、同步最新集成分支 tip 并通过本地验证后，一次性 push 并直接开 Ready **Ticket PR**（`base = 集成分支`，标题带上工单号锚点），避免中途半成品提交反复触发 CI 或远端评审。
     - **串行合并与事实源推导 frontier**：fresh merger 串行合入集成分支（仅在冲突或分支保护要求 up-to-date 时先同步再等基础检查），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立即 `fetch` 并快进本地集成分支；首个工单合入后由编排代理创建唯一 Draft **Spec PR**；编排代理直接从静态依赖图与本地 `git log` 推导 frontier，不依赖易失上下文账本。
-    - **异步评审二元收口与默认直推修复**：收口阶段在集成分支运行 `code-review`；若仓库无异步远端评审则直接跳过等待，否则对未终态 PR 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证并直接 push 到集成分支（仅在仓库禁止直推时降级开单轮 PR 合并，不再递归等待评审）；最终重写 **Spec PR** 正文、评论 `code-review` 报告，并按严格二元 **Review coverage** 门禁决定转 Ready 或保持 Draft。
+    - **异步评审二元收口与直推修复**：收口阶段在集成分支运行 `code-review`；若仓库无异步远端评审则直接跳过等待，否则对未终态 PR 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证并直接 push 到集成分支；最终重写 **Spec PR** 正文、评论 `code-review` 报告，并按严格二元 **Review coverage** 门禁决定转 Ready 或保持 Draft。
     - **防静默降级与兼容自定义 PR 工作流**：`implement-spec` 以 `docs/agents/issue-tracker.md` 的 `Close work through PRs: yes/no` 为首要判据（由 `/setup-matt-pocock-skills` 模板按 GitHub/GitLab 默认 `yes`、本地 Markdown 默认 `no` 自动写入，并与 `/triage` 专属的 `PRs as a request surface` 解耦）；远程托管仓库若缺失该声明，会先检查 `AGENTS.md` / `CONTRIBUTING.md` 或开工前向用户确认，禁止静默降级为本地模式。PR 模式下优先遵循仓库自定义的 PR 工作流/CLI，无自定义时再使用平台原生 CLI。
     - **与 `/implement` 的分工边界**：只需要 1 个 PR 就能评审完的常规需求，直接走 [`implement`](./skills/engineering/implement/SKILL.md)（单分支、单 PR、零多代理编排开销）；调用 `implement-spec` 本身就说明该 spec 规模较重、需要拆成多工单任务图并行推进，此时拆分为逐工单 **Ticket PR** 评审恰好匹配其复杂度。
 - **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
@@ -235,7 +235,7 @@ bash scripts/link-skills.sh
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成结构化 spec 并发布到 issue tracker（内联双语模板）。不再重复访谈，只归纳已确认的内容。
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单（内联双语模板），明确声明阻塞关系，支持本地文件或 issue tracker 原生阻塞链接。
 - **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的测试入口（seam）上驱动 `/tdd`，并在提交前以 `/code-review` 收尾；适合单 PR 即可评审交付的常规需求。
-- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 integration branch 上按仓库事实源推导的就绪 frontier 并行运行 implementer subagent，PR 模式细则拆入 `PR-MODE.md`，通过逐工单 **Ticket PR** 串行合入集成分支、收口阶段对异步远端评审二元结算并默认直推修复（禁直推时降级开 PR）、最终经 **Spec PR** 交付，离线模式下保留本地合并路径。
+- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 integration branch 上按仓库事实源推导的就绪 frontier 并行运行 implementer subagent，PR 模式细则拆入 `PR-MODE.md`，通过逐工单 **Ticket PR** 串行合入集成分支、收口阶段对异步远端评审二元结算并直推修复、最终经 **Spec PR** 交付，离线模式下保留本地合并路径。
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：将超过单次会话上下文容量的大型模糊工作规划为 issue tracker 上的决策工单地图，逐个消解不确定性，直到实现路径清晰。
 - **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话结束后复盘并按严重程度提出改进 Agent 环境的建议（导航指针、自动化检查、编码规范、steering 文件与工具链）。
 
