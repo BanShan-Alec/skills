@@ -67,32 +67,30 @@ flowchart LR
 
 ---
 
-## 改造二：把 `/code-review` 扩成最多 4 路并行，顺手覆盖未提交改动
+## 改造二：把 `/code-review` 升级为自适应 2–3 路并行，顺手覆盖未提交改动
 
 上游原版的 `/code-review` 思路其实已经很漂亮：两条并行线（**Standards 轴**对照仓库编码规范和 Fowler《重构》里的代码坏味道基线，**Spec 轴**对照来源规格核对有没有漏做或跑偏），两轴互不污染、分别汇报，本来就不做那种走过场的纯代码风格挑刺。
 
 不过拿它跑了一阵子真实提交之后，我发现还有两个顺手就能补强的缺口：
 
-1. **工程侧单路代理容易顾此失彼**。一个子代理既要核对仓库文档规范、又要扫 Fowler 坏味道，往往顾不上跨仓库去翻“类似的工具函数是不是早就写过了”，也容易漏掉隐蔽的性能和并发问题。
+1. **工程侧既容易顾此失彼，又不能无脑堆并行路数**。如果只靠 1 路工程子代理，往往顾不上跨仓库去翻“类似的工具函数是不是早就写过了”，也容易在复杂运行时改动里漏掉 N+1 I/O 或串行 `await`；但如果无论大小改动一律把 Quality、Reuse、Efficiency 拆成 3 路（总计 4 路），在纯文档或轻量改动上反而会造成 token 浪费、并发拖尾以及 `Duplicated Code` 重复双报。
 2. **上游用三点 diff（`git diff <fixed-point>...HEAD`），只看已经提交到 `HEAD` 的内容**。可我最常想审的时机恰恰是在 `git commit` 之前，把工作区里还没提交的修改、甚至刚新建还没 `git add` 的文件一起过一遍。
 
-所以在 `7b9781f` 这次改动里，我没有推翻上游的双轴隔离设计，而是在它上面做了两块增量增强：
+所以我没有推翻上游的双轴隔离设计，而是在它上面做了两块增量增强：
 
-- **Standards 轴从 1 路拆成 3 路并行（总计最多 4 个并行只读子代理）**：保留原本的 **Quality**（仓库编码规范、Fowler 坏味道基线与结构清晰度，并把 `CLAUDE.md` 也纳入规范检索），旁边并行补上 **Code Reuse**（查 diff 内重复逻辑，以及跨仓库检索已有 helper/工具函数，要求引用真实存在的文件路径和符号名，不许瞎猜）和 **Efficiency**（查多余分配、可批处理循环、N+1 I/O、遗漏并发和多余 UI 重渲染）。汇总时先在 Standards 轴内去重、过滤低价值误报，依然严格保持与 **Spec 轴**分开汇报，不跨轴合并重排，全程只读不改文件。
+- **Standards 轴采用自适应 1–2 路（总计 2–3 路并行只读子代理）**：将 **Quality**（仓库编码规范、Fowler 坏味道基线与结构清晰度，并把 `CLAUDE.md` 纳入规范检索）与 **Reuse**（diff 内重复逻辑，以及对新增 helper/组件强制跨仓库检索并显式交代核查结论）合并为同一路，消除重复双报；纯文档、配置或轻量改动默认走 **2 路**（1 路 Standards + 1 路 Spec），遇到涉及 I/O、并发异步、数据处理或前端状态渲染的较复杂运行时代码改动时，由主代理按需单独拆出 **Efficiency** 子代理升至 **3 路**。汇总时先在 Standards 轴内去重、过滤低价值误报，依然严格保持与 **Spec 轴**分开汇报，不跨轴合并重排，全程只读不改文件。
 - **Diff 入口扩展到工作区**：改成 `git diff --merge-base <fixed-point>` 搭配 `git ls-files --others --exclude-standard`，未提交改动和未追踪新文件一次全包进来。
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
 flowchart TB
     Input["输入：git diff --merge-base + 未追踪文件 + 规范文档/Spec"] --> S1
-    Input --> S2
-    Input --> S3
+    Input -->|"复杂运行时改动按需拆出"| S2
     Input --> P1
 
-    subgraph Standards["Standards 轴 (3 路并行只读子代理)"]
-        S1["Quality\n(仓库规范 + Fowler 坏味道)"]
-        S2["Code Reuse\n(diff 重复 + 跨仓已有工具检索)"]
-        S3["Efficiency\n(N+1 I/O / 批处理 / 并发 / 重渲染)"]
+    subgraph Standards["Standards 轴 (自适应 1-2 路只读子代理)"]
+        S1["Quality & Reuse\n(仓库规范 + Fowler 坏味道 + 强制跨仓复用检索)"]
+        S2["Efficiency (按需)\n(N+1 I/O / 批处理 / 并发 / 重渲染)"]
     end
 
     subgraph SpecAxis["Spec 轴 (独立只读子代理)"]
@@ -101,7 +99,6 @@ flowchart TB
 
     S1 --> Agg["轴内聚合去重 + 过滤低价值误报"]
     S2 --> Agg
-    S3 --> Agg
 
     Agg --> Out["双轴分开输出报告\n(不跨轴重排、全程只读不改文件)"]
     P1 --> Out
@@ -178,7 +175,7 @@ flowchart LR
  skills/
  ├── engineering/
 -│   └── research/            # 迁入 productivity，改为分级并行通用调研
- │   ├── code-review/         # 升级为最多 4 路并行 + 覆盖未提交改动
+ │   ├── code-review/         # 升级为自适应 2-3 路并行 + 覆盖未提交改动
  │   ├── implement-spec/      # PR 模式拆出 PR-MODE.md + 两层 PR + 二元门禁 + 防静默降级
  │   └── ...
  ├── productivity/

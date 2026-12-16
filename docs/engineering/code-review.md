@@ -1,6 +1,6 @@
 ## What it does
 
-`code-review` runs a read-only review of the changes since a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code is built well: it runs three parallel [subagents](https://www.aihero.dev/ai-coding-dictionary/subagent) covering **Quality** (repo standards, Fowler's code smell baseline, and structural clarity), **Reuse** (duplication inside the diff and existing repo helpers that could be reused), and **Efficiency** (redundant work, unbatched loops, N+1 I/O, missed concurrency, and redundant UI re-renders), then deduplicates their findings into one Standards report. **Spec** runs in its own subagent and asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. Because it inspects `git diff --merge-base <fixed-point>` plus untracked files, uncommitted work-in-progress changes are included alongside committed history.
+`code-review` runs a read-only review of the changes since a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes, using **2 or 3 parallel [subagents](https://www.aihero.dev/ai-coding-dictionary/subagent)** depending on the diff. **Standards** asks whether the code is built well: it covers **Quality & Reuse** (repo standards, Fowler's code smell baseline, structural clarity, duplication inside the diff, and an explicit repo search for existing helpers that could be reused) plus **Efficiency** (redundant work, unbatched loops, N+1 I/O, missed concurrency, and redundant UI re-renders). Docs, config, and lightweight changes run Standards in one subagent (2-way total with Spec); diffs with non-trivial runtime logic split out a dedicated **Efficiency** subagent (3-way total). **Spec** runs in its own subagent and asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. Because it inspects `git diff --merge-base <fixed-point>` plus untracked files, uncommitted work-in-progress changes are included alongside committed history.
 
 The skill never edits files itself and never merges or re-ranks the two axes. Separating evaluation from editing keeps the review an independent check rather than an unrequested rewrite, and keeping the two axes apart stops a passing axis from hiding a failing one. Code that follows every convention, reuses helpers, and runs fast but implements the wrong thing passes Standards and fails Spec; code that does exactly what the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) asked while duplicating helpers or adding N+1 queries does the reverse. The report ends with a worst issue *per axis* and declines to name a single winner across them.
 
@@ -17,11 +17,11 @@ Type `/code-review`, or the agent reaches for it automatically when you ask to r
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](./improve-codebase-architecture.md) |
 | Something is broken and you do not know why | [diagnosing-bugs](./diagnosing-bugs.md) |
 
-You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff (including untracked files) is not empty, so a mistyped branch name fails in front of you instead of inside four subagents.
+You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff (including untracked files) is not empty, so a mistyped branch name fails in front of you instead of inside parallel subagents.
 
 ## Prerequisites
 
-The Standards axis needs nothing. Quality reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, and the like) and falls back on a built-in baseline when the repo documents nothing; Reuse searches the existing codebase for helpers; Efficiency inspects the diff for concrete resource or latency bottlenecks.
+The Standards axis needs nothing. **Quality & Reuse** reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, and the like), falls back on a built-in baseline when the repo documents nothing, and explicitly searches the codebase for reusable helpers whenever new utilities or components appear; **Efficiency** inspects the diff for concrete resource or latency bottlenecks (either inline in 2-way mode or in its own subagent in 3-way mode).
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
@@ -62,7 +62,7 @@ No. Even though the Quality, Reuse, and Efficiency checks draw inspiration from 
 
 **Its sub-agents keep invoking `/code-review` again and spawn more agents.**
 
-This is a known open bug, and with up to four parallel subagents it matters even more to be aware of it. Several people have reproduced recursive spawning in more than one harness because the subagent prompts do not forbid delegation. Stopping infinite recursion belongs in the harness (via tool restrictions or nesting depth limits) rather than per-skill prompt prose, so the shipped skill intentionally omits a prompt guard. If your harness does not enforce a depth limit and you run this unattended, watch the agent count or add a guard in your local copy.
+This is a known open bug, and with up to three parallel subagents it matters even more to be aware of it. Several people have reproduced recursive spawning in more than one harness because the subagent prompts do not forbid delegation. Stopping infinite recursion belongs in the harness (via tool restrictions or nesting depth limits) rather than per-skill prompt prose, so the shipped skill intentionally omits a prompt guard. If your harness does not enforce a depth limit and you run this unattended, watch the agent count or add a guard in your local copy.
 
 **Should I run it in the same [session](https://www.aihero.dev/ai-coding-dictionary/session) that wrote the code?**
 

@@ -7,7 +7,7 @@
 
 本仓库是 [mattpocock/skills](https://github.com/mattpocock/skills) 的长期维护中文增强 fork，面向实际研发场景的 AI Coding Agent 技能集（适用于 Claude Code、Codex、GitHub Copilot、Gemini CLI、Cursor 等主流工具）。
 
-它在完整保留上游工程纪律（追问对齐、领域建模、TDD、深模块设计）的基础上，重点补齐了模糊想法前门（`/brainstorming`）、只读方案权衡提问（`/ask`）、可视化讲解（`/show-me`）、4 路并行代码审查（`/code-review`）以及全链路中文与双语自适应能力。
+它在完整保留上游工程纪律（追问对齐、领域建模、TDD、深模块设计）的基础上，重点补齐了模糊想法前门（`/brainstorming`）、只读方案权衡提问（`/ask`）、可视化讲解（`/show-me`）、自适应 2–3 路并行代码审查（`/code-review`）以及全链路中文与双语自适应能力。
 
 ## 这个 Fork 与上游的区别
 
@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **30 个正式发布技能**（`engineering/` 19 + `productivity/` 11），移除 `in-progress/` 与 `misc/` |
 | **新增技能** | 无 | 新增 [`ask`](./skills/productivity/ask/SKILL.md)（只读提问与方案权衡）、[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
-| **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**最多 4 路并行**，工程侧新增 `Code Reuse` 与 `Efficiency` 检查，且覆盖未提交修改与未追踪文件 |
+| **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**自适应 2–3 路并行**（默认 2 路，复杂运行时改动拆出独立 `Efficiency` 升至 3 路），合并 `Quality & Reuse` 并强制跨仓复用核验，覆盖未提交修改与未追踪文件 |
 | **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式采用**Ticket PR 到集成分支，再到 Spec PR**两层流程（细则按需加载于 `PR-MODE.md`）：小体量评审、串行平台合并优先 squash、基于仓库事实源推导 frontier、异步远端评审二元门禁与直推收口 |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
 | **中文与双语支持** | 纯英文 prompt、模板与报告 | 全局语言自适应、跨子代理语言上下文传递、核心产出模板内联双语、架构 HTML 报告双语化及国内资源加载优化 |
@@ -43,8 +43,8 @@
 
 ### 2. 既有技能增强与体验打磨
 
-- **[`code-review`](./skills/engineering/code-review/SKILL.md)**：升级为最多 4 个并行只读子代理的双轴审查：
-  - **Standards 轴**在原有编码规范与 Fowler smell 基线之上，并行补齐 **Code Reuse**（diff 内重复逻辑与跨仓库既有工具函数复用检索）和 **Efficiency**（冗余分配、未批处理循环、N+1 I/O、遗漏并发与多余 UI 重渲染），在轴内聚合去重并过滤低价值误报，同时保持与 **Spec 轴**严格隔离。
+- **[`code-review`](./skills/engineering/code-review/SKILL.md)**：升级为**自适应 2–3 路并行只读子代理**的双轴审查：
+  - **Standards 轴**将 **Quality**（编码规范、Fowler smell 基线与结构清晰度）与 **Reuse**（diff 内重复逻辑，以及对新增 helper/组件强制跨仓库检索并显式汇报核查结论）合并为同一路，避免重复双报；纯文档、配置或轻量改动默认走 **2 路**（1 路 Standards + 1 路 Spec），涉及较复杂运行时逻辑、I/O、并发或前端状态渲染时按需拆出独立 **Efficiency** 子代理升至 **3 路**，轴内聚合去重并与 **Spec 轴**严格隔离。
   - **Diff 入口扩展**：使用 `git diff --merge-base <fixed-point>` 与 `git ls-files --others --exclude-standard`，完整覆盖工作区未提交修改和未追踪文件，不再只看已提交 commit。
 - **[`grill-me`](./skills/productivity/grill-me/SKILL.md) 与 [`grilling`](./skills/productivity/grilling/SKILL.md)**：
   - `grill-me` 在调用 `grilling` 前先判断想法是否仍处于模糊阶段，若是则暂停并建议先走 `/brainstorming`（同时保留“回复继续直接进入追问”的兜底路径）。
@@ -246,7 +246,7 @@ bash scripts/link-skills.sh
 - **[tdd](./skills/engineering/tdd/SKILL.md)**：基于 red-green-refactor 循环的测试驱动开发纪律，每次推进一个纵向切片，聚焦行为接口而非实现细节。
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**：主动构建并打磨项目领域模型，对照 glossary 质疑模糊术语，用边界场景压力测试，并就地更新 `GLOSSARY.md` 和 ADR。
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**：设计深模块的共享纪律与词汇表，把复杂行为隐藏在小接口与清晰测试入口（seam）之后，确保通过接口可测试。
-- **[code-review](./skills/engineering/code-review/SKILL.md)** `[增强]`：从指定基线（含未提交修改与未追踪文件）做只读双轴审查：**Standards**（并行检查 Quality 与 Fowler smell 基线、Code Reuse 与跨仓库工具复用、Efficiency，轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec），最多 4 个并行 subagent 互不污染。
+- **[code-review](./skills/engineering/code-review/SKILL.md)** `[增强]`：从指定基线（含未提交修改与未追踪文件）做只读双轴审查：**Standards**（合并检查 Quality 与 Fowler smell 基线及跨仓库工具复用，复杂运行时改动按需拆出独立 Efficiency 子代理，轴内聚合去重）和 **Spec**（是否忠实实现来源 issue/spec），自适应 2–3 路并行 subagent 互不污染。
 - **[pr](./skills/engineering/pr/SKILL.md)**：规范 Pull Request 正文结构（内联双语）：用最小可视化摘要讲清改动，附上改动前后运行证据，并给出 merge 风险判断（单向门/双向门及影响半径）。
 - **[wizard](./skills/engineering/wizard/SKILL.md)**：生成交互式 bash 向导（双语注释与提示），引导人类完成只有人能处理的步骤（基础设施配置、凭据与 CI secret 注入、第三方控制台操作或一次性迁移）。
 
