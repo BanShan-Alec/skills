@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement Spec"
-  short_description: "Implement a spec and its ticket graph across one integration branch (PR mode or local mode)"
+  short_description: "Implement a spec and its ticket graph across one Spec branch (PR mode or local mode)"
 policy:
   allow_implicit_invocation: false

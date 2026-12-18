@@ -1,6 +1,6 @@
 ## What it does
 
-`implement-spec` takes a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and its [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and lands the whole thing in one run. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to an implementer [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) working in its own git worktree, lands each finished ticket onto a single **integration branch** (through per-ticket **Ticket PRs** when the tracker uses PRs, or local merges offline), runs [code-review](./code-review.md) over the result, and resolves the tickets.
+`implement-spec` takes a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and its [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and lands the whole thing in one run. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to an implementer [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) working in its own git worktree, lands each finished ticket onto a single **Spec branch** (through per-ticket **Ticket PRs** when the tracker uses PRs, or local merges offline), runs [code-review](./code-review.md) over the result, and resolves the tickets.
 
 It reads the tickets as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of tickets whose blockers have all landed, and every ticket on the frontier runs at once. That is the difference from working the tickets one by one. The graph's shape sets the pace, not the tickets' order on the tracker.
 
@@ -21,20 +21,20 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 - **Tickets with blocking edges**, as [to-tickets](./to-tickets.md) writes them. Without edges the graph is flat and every ticket starts at once.
 - **A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) that runs subagents in the background and gives each one a git worktree.** The skill exists to run tickets at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`.
 
-## The integration branch
+## The Spec branch
 
 Everything lands on one branch. Each implementer:
 
-1. confirms its worktree is based on the integration branch before it starts,
+1. confirms its worktree is based on the **Spec branch** before it starts,
 2. builds its ticket with [tdd](./tdd.md), red-green one slice at a time,
-3. merges the integration branch tip into its own branch and verifies locally before reporting done.
+3. merges the **Spec branch** tip into its own branch and verifies locally before reporting done.
 
 The tracker decides how tickets land on that branch and whether pull requests exist at all:
 
 | Mode | When it runs | How work lands |
 | --- | --- | --- |
-| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the integration branch via its own **Ticket PR** (merged serially on baseline checks), while one **Spec PR** targets the default branch and closes the spec and all child tickets on merge. Closeout runs `code-review`, settles any configured asynchronous remote reviews, and gates **Spec PR** readiness on **Review coverage** (detailed protocol in `PR-MODE.md`). |
-| **Local mode** | `Close work through PRs: no`, or an offline/local markdown tracker with no PR requested | Each ticket merges locally into the integration branch as a fast-forward (referencing its ticket ID in the commit message). The run ends on the integration branch with every ticket resolved the way your tracker closes work. |
+| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the **Spec branch** via its own **Ticket PR** (merged serially on baseline checks), while one **Spec PR** targets the default branch and closes the spec and all child tickets on merge. Closeout runs `code-review`, settles any configured asynchronous remote reviews, and gates **Spec PR** readiness on **Review coverage** (detailed protocol in `PR-MODE.md`). |
+| **Local mode** | `Close work through PRs: no`, or an offline/local markdown tracker with no PR requested | Each ticket merges locally into the **Spec branch** as a fast-forward (referencing its ticket ID in the commit message). The run ends on the **Spec branch** with every ticket resolved the way your tracker closes work. |
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -42,11 +42,11 @@ Implementers talk to the orchestrator through [context pointers](https://www.aih
 
 **How is this different from running `/implement` on each ticket myself?**
 
-This is the question the skill exists to answer. Before it shipped, people kept building their own versions, and one user described the need: they wanted "subagents implement the tickets" instead of having "to individually create new session and tell them to implement a ticket one by one, when a spec may contain over 5 tickets." With `implement` you are the dispatcher: one [session](https://www.aihero.dev/ai-coding-dictionary/session) per ticket, clearing in between, and keeping track yourself of which tickets are unblocked. `implement-spec` hands that job to one orchestrating session. The price is that you no longer read each ticket's work as it lands; you review the integration branch at the end. To start a run, clear the context and type `/implement-spec` with a pointer to the spec (an issue number or a file path). For a small change with no real graph, skip it and use `implement` directly.
+This is the question the skill exists to answer. Before it shipped, people kept building their own versions, and one user described the need: they wanted "subagents implement the tickets" instead of having "to individually create new session and tell them to implement a ticket one by one, when a spec may contain over 5 tickets." With `implement` you are the dispatcher: one [session](https://www.aihero.dev/ai-coding-dictionary/session) per ticket, clearing in between, and keeping track yourself of which tickets are unblocked. `implement-spec` hands that job to one orchestrating session. The price is that you no longer read each ticket's work as it lands; you review the **Spec branch** at the end. To start a run, clear the context and type `/implement-spec` with a pointer to the spec (an issue number or a file path). For a small change with no real graph, skip it and use `implement` directly.
 
 **Does it need GitHub? I want it to stop at the branch.**
 
-No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." In local mode the run ends on the integration branch with no PRs at all. PR mode (**Ticket PRs** into the integration branch, plus one **Spec PR** into the default branch) activates when `Close work through PRs: yes` is set in `docs/agents/issue-tracker.md` or you ask for PRs; set `Close work through PRs: no` if you use GitHub or GitLab and still want local mode.
+No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." In local mode the run ends on the **Spec branch** with no PRs at all. PR mode (**Ticket PRs** into the **Spec branch**, plus one **Spec PR** into the default branch) activates when `Close work through PRs: yes` is set in `docs/agents/issue-tracker.md` or you ask for PRs; set `Close work through PRs: no` if you use GitHub or GitLab and still want local mode.
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
@@ -62,11 +62,11 @@ Worktrees don't remove collisions; they postpone them to merge time. A blocking 
 
 **Blocked tickets never start, even after their blocker has merged.**
 
-On GitHub, a PR targeting an integration branch (not the default branch) does not auto-close its issue when merged, so the tracker's blocked-by count stays high until the final **Spec PR** merges into the default branch. The tracker is the right source for the static blocking graph, not for mid-run completion. The orchestrator now derives the frontier directly from the static graph plus local `git log` on the integration branch (each **Ticket PR** title or local commit includes its ticket ID, falling back to merged **Ticket PRs** if needed), so progress survives long sessions and context [compaction](https://www.aihero.dev/ai-coding-dictionary/compaction), while the final **Spec PR** carries closing keywords to close the spec and every ticket when merged into the default branch.
+On GitHub, a PR targeting a **Spec branch** (not the default branch) does not auto-close its issue when merged, so the tracker's blocked-by count stays high until the final **Spec PR** merges into the default branch. The tracker is the right source for the static blocking graph, not for mid-run completion. The orchestrator now derives the frontier directly from the static graph plus local `git log` on the **Spec branch** (each **Ticket PR** title or local commit includes its ticket ID, falling back to merged **Ticket PRs** if needed), so progress survives long sessions and context [compaction](https://www.aihero.dev/ai-coding-dictionary/compaction), while the final **Spec PR** carries closing keywords to close the spec and every ticket when merged into the default branch.
 
 **Why did the Spec PR stay in draft, or why weren't late remote review comments fixed automatically?**
 
-To keep the task graph moving, each **Ticket PR** merges serially once required baseline checks pass, independent of slow asynchronous remote reviews. At closeout, if the repository has no declared remote reviews and the earliest merged **Ticket PR** shows no review bot activity, waiting is skipped immediately. Otherwise the orchestrator batches a check after `code-review`, polls only unsettled **Ticket PRs** on a backoff interval up to the wait limit (defaulting to 10-15 minutes after `code-review`), verifies findings against code and spec, and pushes verified fixes directly to the integration branch after local verification. A strict binary **Review coverage** gate then decides the **Spec PR** state:
+To keep the task graph moving, each **Ticket PR** merges serially once required baseline checks pass, independent of slow asynchronous remote reviews. At closeout, if the repository has no declared remote reviews and the earliest merged **Ticket PR** shows no review bot activity, waiting is skipped immediately. Otherwise the orchestrator batches a check after `code-review`, polls only unsettled **Ticket PRs** on a backoff interval up to the wait limit (defaulting to 10-15 minutes after `code-review`), verifies findings against code and spec, and pushes verified fixes directly to the **Spec branch** after local verification. A strict binary **Review coverage** gate then decides the **Spec PR** state:
 
 | Review coverage | Spec PR outcome |
 | --- | --- |
@@ -84,10 +84,10 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 ## It's working if
 
 - Several implementers are running at once whenever the graph allows, not one after another.
-- A ticket starts as soon as its last blocker lands on the integration branch, derived from integration-branch history rather than closed issues.
+- A ticket starts as soon as its last blocker lands on the **Spec branch**, derived from Spec-branch history rather than closed issues.
 - Every ticket's trace shows `tdd` running, with a failing test before the code, and the orchestrator delegates all hands-on work (including debugging) to fresh subagents.
-- In PR mode, every ticket lands serially through its own merged **Ticket PR**, the local integration branch stays synced after each merge, and the **Spec PR** has a rewritten body, `code-review` report comments, and a ready state matching **Review coverage**.
-- In local mode, merges into the integration branch are fast-forwards and the run ends on the integration branch with every ticket resolved.
+- In PR mode, every ticket lands serially through its own merged **Ticket PR**, the local **Spec branch** stays synced after each merge, and the **Spec PR** has a rewritten body, `code-review` report comments, and a ready state matching **Review coverage**.
+- In local mode, merges into the **Spec branch** are fast-forwards and the run ends on the **Spec branch** with every ticket resolved.
 
 ## Where it fits
 
@@ -97,4 +97,4 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 grill-with-docs → to-spec → to-tickets → implement-spec → retro
 ```
 
-Its neighbours are [to-tickets](./to-tickets.md), which declares the blocking edges it reads as a task graph, and [code-review](./code-review.md), which it runs over the integration branch before closing out. [ask-matt](./ask-matt.md) is the router over the whole set when you are not sure which flow you are in.
+Its neighbours are [to-tickets](./to-tickets.md), which declares the blocking edges it reads as a task graph, and [code-review](./code-review.md), which it runs over the **Spec branch** before closing out. [ask-matt](./ask-matt.md) is the router over the whole set when you are not sure which flow you are in.

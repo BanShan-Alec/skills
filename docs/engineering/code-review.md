@@ -98,7 +98,7 @@ Yes. It runs `git diff --merge-base <fixed-point>` plus `git ls-files --others -
 
 `code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-tickets → implement → code-review → retro`. It also stands alone on any branch, PR, or work in progress you point it at.
 
-- [implement](./implement.md) is the closest neighbour. It drives the build and calls this skill as its own closing review before committing. [implement-spec](./implement-spec.md) does the same once, over the whole integration branch.
+- [implement](./implement.md) is the closest neighbour. It drives the build and calls this skill as its own closing review before committing. [implement-spec](./implement-spec.md) does the same once, over the whole **Spec branch**.
 - [retro](./retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads.
 - [pr](./pr.md) writes the pull request body once the reviewed work goes up.
 - [to-spec](./to-spec.md) and [to-tickets](./to-tickets.md) produce the document the Spec axis checks against, so a vague spec makes that axis vague.

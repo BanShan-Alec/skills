@@ -18,12 +18,16 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+**Spec branch**:
+The single branch that holds all work for one spec (including the spec document and every child ticket), in a strict one-to-one mapping with that spec.
+_Avoid_: integration branch
+
 **Ticket PR**:
-A pull request targeting the integration branch that delivers a single ticket during `/implement-spec` PR mode.
+A pull request targeting the **Spec branch** that delivers a single ticket during `/implement-spec` PR mode.
 _Avoid_: Issue PR
 
 **Spec PR**:
-The single pull request targeting the default branch that ships an entire spec from the integration branch, links all merged **Ticket PRs**, and carries the closing keywords for the spec and every child ticket.
+The single pull request targeting the default branch that ships an entire spec from its **Spec branch**, links all merged **Ticket PRs**, and carries the closing keywords for the spec and every child ticket.
 _Avoid_: integration PR
 
 **Asynchronous remote review**:
@@ -37,12 +41,14 @@ Binary verdict across all merged **Ticket PRs**' **Asynchronous remote reviews**
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-- A **Spec PR** aggregates one or more **Ticket PRs** on the integration branch
+- One spec maps to one **Spec branch**
+- A **Spec PR** aggregates one or more **Ticket PRs** on the **Spec branch**
 
 ## Flagged ambiguities
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - `PRs as a request surface` vs `Close work through PRs` in `docs/agents/issue-tracker.md`. Resolved: `PRs as a request surface` (or `MRs as a request surface`) applies only to `/triage` (whether external PRs enter the triage queue); `Close work through PRs` controls `/implement-spec` delivery mode (`PR mode` vs `local mode`) and is independent of triage.
-- "integration PR" vs "Spec PR", and "Issue PR" vs "Ticket PR". Resolved: use **Ticket PR** for per-ticket PRs into the integration branch and **Spec PR** for the final PR into the default branch.
+- "integration PR" vs "Spec PR", and "Issue PR" vs "Ticket PR". Resolved: use **Ticket PR** for per-ticket PRs into the **Spec branch** and **Spec PR** for the final PR into the default branch.
+- "integration branch" vs "Spec branch". Resolved: use **Spec branch** (strict 1:1 with a spec, including the spec document; split the spec if multiple branches are needed), aligning with **Spec PR**.
 - "completed remote review comments" in `/implement-spec` step 7 conflated partial/failed jobs and timed-out jobs with full coverage. Resolved: collapse closeout settlement into a binary **Review coverage** verdict (`complete` vs `incomplete / gaps`), keeping the **Spec PR** in draft whenever any gap or timeout remains and disclosing all gaps explicitly.
