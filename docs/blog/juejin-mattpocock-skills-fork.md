@@ -122,8 +122,8 @@ flowchart TB
 到了这个体量，上游原本“所有工单本地直合集成分支、最后只开一个巨型集成 PR”的做法就显得太粗了。所以我给 `/implement-spec` 保留了本地/离线无 PR 路径的同时，按渐进披露原则把 PR 模式细则独立拆进 `PR-MODE.md`（本地模式零加载），形成一套精简的**两层 PR 模式（Ticket PR → Spec 分支 → Spec PR）**，且保持完全通用，不绑死任何特定仓库的 CI 或评审工具：
 
 - 每张工单在独立 worktree 走完 TDD、合入最新 Spec 分支并确认本地验证通过后，一次性 push 并直接开 Ready **Ticket PR**（`base = Spec 分支`，标题带上工单号锚点），避免中途半成品提交反复触发远端检查。
-- 合并子代理严格串行合入（仅在存在冲突或分支保护要求 up-to-date 时先同步再等基础检查，不等慢速异步远端评审），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立刻 `fetch` 并快进本地 Spec 分支；首个 **Ticket PR** 合入后由编排代理创建唯一 Draft **Spec PR**；后续 frontier 直接由静态依赖图与本地 `git log` 推导，不依赖易受上下文压缩影响的内存账本。
-- 全部工单合完后，在 Spec 分支跑一次 `/code-review`；若仓库无异步远端评审则直接跳过等待，否则对未终态 **Ticket PR** 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证并**直接 push 到 Spec 分支**（不再额外开收尾 PR）；最终重写 **Spec PR** 正文（统一声明待关闭的规格与全部工单）、贴上 `code-review` 报告评论，并按严格二元 **Review coverage** 门禁决定转 Ready（全部完整覆盖）还是保留 Draft（存在任何缺口或超时）。
+- Spec 分支统一命名 `spec/<slug>`，首个提交为 spec 文档快照（`.agents/specs/<slug>/spec.md`）；编排代理随即创建唯一 Draft **Spec PR**（指向默认分支、保留 `Closes` 关键词）作为进度看板，Spec PR 自身不参与评审，仓库可按 `spec/` 前缀跳过评审。合并子代理严格串行合入（仅在存在冲突或分支保护要求 up-to-date 时先同步再等基础检查，不等慢速异步远端评审），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立刻 `fetch` 并快进本地 Spec 分支，并更新 Spec PR 看板正文对应行；后续 frontier 直接由静态依赖图与本地 `git log` 推导，不依赖易受上下文压缩影响的内存账本。
+- 全部工单合完后，在 Spec 分支跑一次 `/code-review`；`code-review` 一完成就把 Standards 与 Spec 两轴报告原样评论到 Spec PR，若有修复再补一条短评论链接 Closing PR 与已解决项。若仓库无异步远端评审则直接跳过等待，否则对未终态 **Ticket PR** 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证；PR 模式下开 **Closing PR**（`base = Spec 分支`，正文 `Refs #n`）并由 fresh merger 按同样平台合并序列合入，不等待其自身异步评审，其 findings 留待下一轮 `/implement-spec`；最终重写 **Spec PR** 正文（固定六块 + 逐行评审提示），按只统计 **Ticket PR** 的二元 **Review coverage** 门禁决定转 Ready（全部完整覆盖）还是保留 Draft（存在任何缺口或超时）。
 - 顺手在 `/setup-matt-pocock-skills` 的 GitHub/GitLab/Local 模板里补齐了 `Close work through PRs: yes/no` 显式字段（与 `/triage` 专属的 `PRs as a request surface` 彻底解耦），防止代理在远程仓库上误判回本地模式。
 
 ```mermaid
@@ -134,8 +134,8 @@ flowchart LR
     PR1 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地 Spec 分支"| Int["Spec 分支\n(git log 即 frontier 事实源)"]
     PR2 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地 Spec 分支"| Int
     Int --> CR["Step 7: 本地 /code-review\n+ 异步远端评审二元结算"]
-    CR --> Fix["单一修复子代理\n(本地验证后直推 Spec 分支)"]
-    Fix --> SpecPR["Spec PR (base = main)\n重写正文 + 评论报告 + 二元 Ready 门禁"]
+    CR --> Fix["单一修复子代理\n(本地验证后开 Closing PR)"]
+    Fix --> SpecPR["Spec PR (base = main)\n开工即开 Draft 看板\n收口重写正文 + 评论报告 + 二元 Ready 门禁"]
 ```
 
 ### 2. `/research` 迁出工程目录，改为分级并行调研
