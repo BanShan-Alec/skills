@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.11
+
+### Patch Changes
+
+- [`ac40f3f`](https://github.com/BanShan-Alec/skills/commit/ac40f3f) - `implement-spec` PR 模式新增 **Closing PR** 收口并将 **Spec PR** 定位为进度看板：Spec 分支统一命名 `spec/<slug>` 并以 spec 文档快照作为首个提交，编排代理随即开启唯一 Draft **Spec PR** 并保留 `Closes` 关键词，每个 Ticket PR 合入后由 merger 更新看板正文；`code-review` 完成后立即将两轴报告评论到 **Spec PR**，核实 findings 由单个修复子代理开 **Closing PR**（`base = Spec 分支`，正文 `Refs #n`）经平台合并，不等其自身异步评审；**Review coverage** 只统计已合并 **Ticket PR**，**Spec PR** 自身不评审；仓库可按 `spec/` 前缀跳过评审。同步更新 `GLOSSARY.md`、ADR 0003、文档页、路由、README 与掘金博客。
+
 ## 1.5.10
 
 ### Patch Changes
