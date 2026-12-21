@@ -37,9 +37,6 @@ _Avoid_: fallback PR, closeout PR
 **Asynchronous remote review**:
 A non-blocking remote review or automated code-review job triggered on a pull request that finishes independently of required baseline checks.
 
-**Review coverage**:
-Binary verdict across all merged **Ticket PRs**' **Asynchronous remote reviews** at `/implement-spec` closeout: `complete` (every merged **Ticket PR** finished with full coverage, or the repository has no asynchronous remote reviews, allowing the **Spec PR** to turn ready) vs `incomplete / gaps` (any **Ticket PR** timed out still running, failed, or ended with partial coverage, keeping the **Spec PR** in draft with gaps disclosed). **Closing PR** and **Spec PR** reviews are excluded from the verdict.
-
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
@@ -56,5 +53,5 @@ Binary verdict across all merged **Ticket PRs**' **Asynchronous remote reviews**
 - `PRs as a request surface` vs `Close work through PRs` in `docs/agents/issue-tracker.md`. Resolved: `PRs as a request surface` (or `MRs as a request surface`) applies only to `/triage` (whether external PRs enter the triage queue); `Close work through PRs` controls `/implement-spec` delivery mode (`PR mode` vs `local mode`) and is independent of triage.
 - "integration PR" vs "Spec PR", and "Issue PR" vs "Ticket PR". Resolved: use **Ticket PR** for per-ticket PRs into the **Spec branch** and **Spec PR** for the final PR into the default branch.
 - "integration branch" vs "Spec branch". Resolved: use **Spec branch** (strict 1:1 with a spec, including the spec document; split the spec if multiple branches are needed), aligning with **Spec PR**.
-- "completed remote review comments" in `/implement-spec` step 7 conflated partial/failed jobs and timed-out jobs with full coverage. Resolved: collapse closeout settlement into a binary **Review coverage** verdict (`complete` vs `incomplete / gaps`), keeping the **Spec PR** in draft whenever any gap or timeout remains and disclosing all gaps explicitly.
-- Spec PR role and the reintroduction of the **Closing PR**. Resolved: the **Spec PR** opens at Step 3 as a progress dashboard and stays the closing-keyword carrier into the default branch; the **Closing PR** carries closeout fixes into the **Spec branch**, is excluded from **Review coverage**, and findings from its own review go to the next `/implement-spec` run.
+- "completed remote review comments" in `/implement-spec` step 7 conflated partial/failed jobs and timed-out jobs with full coverage. Resolved: drop the binary verdict term; list each merged **Ticket PR**'s **Asynchronous remote review** status directly in the **Spec PR** body, check it once after closeout fixes land, and keep the **Spec PR** in draft whenever any review is still queued or in progress, failed, or ended with partial coverage.
+- Spec PR role and the reintroduction of the **Closing PR**. Resolved: the **Spec PR** opens at Step 3 as a progress dashboard and stays the closing-keyword carrier into the default branch; the **Closing PR** carries closeout fixes into the **Spec branch**, its review does not gate the **Spec PR**, and findings from its own review go to the next `/implement-spec` run.

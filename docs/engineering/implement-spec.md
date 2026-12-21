@@ -33,10 +33,10 @@ The tracker decides how tickets land on that branch and whether pull requests ex
 
 | Mode | When it runs | How work lands |
 | --- | --- | --- |
-| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the **Spec branch** via its own **Ticket PR** (merged serially on baseline checks). The **Spec PR** targets the default branch, opens as a draft dashboard from the **Spec branch**'s first commit, and is updated by each merger subagent as tickets land. Closeout runs `code-review`, settles any configured asynchronous remote reviews on merged **Ticket PRs**, and gates **Spec PR** readiness on **Review coverage**. Verified closeout fixes land via a **Closing PR** targeting the **Spec branch**. Detailed protocol in `PR-MODE.md`. |
+| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the **Spec branch** via its own **Ticket PR** (merged serially on baseline checks). The **Spec PR** targets the default branch, opens as a draft dashboard from the **Spec branch**'s first commit, and is updated by each merger subagent as tickets land. Closeout runs `code-review`, checks the current asynchronous remote review status of merged **Ticket PRs** once, and marks the **Spec PR** ready only when every one of those reviews has finished with full coverage (or the repository has no asynchronous remote reviews). Verified closeout fixes land via a **Closing PR** targeting the **Spec branch**. Detailed protocol in `PR-MODE.md`. |
 | **Local mode** | `Close work through PRs: no`, or an offline/local markdown tracker with no PR requested | Each ticket merges locally into the **Spec branch** as a fast-forward (referencing its ticket ID in the commit message). The run ends on the **Spec branch** with every ticket resolved the way your tracker closes work. |
 
-**Review coverage** is a verdict over merged **Ticket PRs** only; **Closing PR** and **Spec PR** reviews are excluded, and the **Spec PR** itself is not reviewed. A repository can configure its review bots or CI to skip reviews on `spec/` branches, since per-ticket review lives on the **Ticket PRs** and closeout review on the **Closing PR**.
+Only merged **Ticket PRs**' asynchronous remote reviews gate the **Spec PR**; **Closing PR** and **Spec PR** reviews are excluded, and the **Spec PR** itself is not reviewed. Reviews still queued or in progress at the single status check keep the **Spec PR** in draft for you to wait on and fix later. A repository can configure its review bots or CI to skip reviews on `spec/` branches, since per-ticket review lives on the **Ticket PRs** and closeout review on the **Closing PR**.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -70,16 +70,16 @@ On GitHub, a PR targeting a **Spec branch** (not the default branch) does not au
 
 The **Spec PR** opens as a draft right after the spec document snapshot becomes the **Spec branch**'s first commit, so the platform shows the run's progress and each merger subagent updates it as **Ticket PRs** land. Closeout fixes go through a **Closing PR** targeting the **Spec branch**, which keeps every non-ticket commit into the branch PR-backed and reviewable. The **Spec PR** carries the closing keywords because only a PR merged into the default branch can close the spec and its child tickets. The **Spec PR** is not itself reviewed, neither by asynchronous reviews nor line by line.
 
-| Review coverage | Spec PR outcome |
+| Ticket PR asynchronous reviews | Spec PR outcome |
 | --- | --- |
-| `complete` (every merged Ticket PR finished with full coverage, or no remote reviews exist) | Body rewritten, `code-review` reports already commented, marked ready for review |
-| `incomplete / gaps` (any merged Ticket PR timed out still running, failed, or ended with partial coverage) | Body rewritten with every gap disclosed, kept in draft so you decide whether to wait, re-run, or merge |
+| Every merged Ticket PR finished with full coverage, or the repository has no asynchronous remote reviews | Body rewritten, `code-review` reports already commented, marked ready for review |
+| Any merged Ticket PR still queued or in progress, failed, or ended with partial coverage | Body rewritten with each such Ticket PR and its current state listed, kept in draft for you to wait on and fix later |
 
-The **Closing PR** gets its own asynchronous review, which does not block merging or enter **Review coverage**; its findings belong to the next `/implement-spec` run. The **Spec PR** body lists the **Closing PR** and discloses its review state (finished, pending, or not declared).
+The **Closing PR** gets its own asynchronous review, which does not block merging or gate the **Spec PR**; its findings belong to the next `/implement-spec` run. The **Spec PR** body lists the **Closing PR** and discloses its review state (finished, pending, or not declared).
 
 **What should I look at in the Spec PR?**
 
-The **Spec PR** body tells you four things: the one-line goal and spec link, the ticket checklist with each **Ticket PR** link and merged status, the **Closing PR** link and its review state, and the **Review coverage** verdict with any gaps. The `code-review` reports are comments on the **Spec PR**. Line-by-line review lives on the **Ticket PRs** and the **Closing PR**; the **Spec PR** itself is not line-by-line reviewed.
+The **Spec PR** body tells you four things: the one-line goal and spec link, the ticket checklist with each **Ticket PR** link and merged status, the **Closing PR** link and its review state, and the current asynchronous review status of each merged **Ticket PR**. The `code-review` reports are comments on the **Spec PR**. Line-by-line review lives on the **Ticket PRs** and the **Closing PR**; the **Spec PR** itself is not line-by-line reviewed.
 
 **Does this replace Sandcastle or an AFK script?**
 
@@ -97,7 +97,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - In PR mode, the **Spec PR** opens as a draft right after the **Spec branch**'s first commit and is updated as each **Ticket PR** lands.
 - Every ticket lands serially through its own merged **Ticket PR**, and the local **Spec branch** stays synced after each merge.
 - Verified closeout fixes land through a merged **Closing PR**, and the `code-review` reports are commented on the **Spec PR** as soon as `code-review` finishes.
-- The **Spec PR** body alone tells you which tickets landed, what closeout changed, and whether **Review coverage** is complete; its ready state matches **Review coverage** and it is not itself reviewed.
+- The **Spec PR** body alone tells you which tickets landed, what closeout changed, and the asynchronous review status of each merged **Ticket PR**; its ready state matches whether all those reviews finished with full coverage and it is not itself reviewed.
 - In local mode, merges into the **Spec branch** are fast-forwards and the run ends on the **Spec branch** with every ticket resolved.
 
 ## Where it fits

@@ -123,7 +123,7 @@ flowchart TB
 
 - 每张工单在独立 worktree 走完 TDD、合入最新 Spec 分支并确认本地验证通过后，一次性 push 并直接开 Ready **Ticket PR**（`base = Spec 分支`，标题带上工单号锚点），避免中途半成品提交反复触发远端检查。
 - Spec 分支统一命名 `spec/<slug>`，首个提交为 spec 文档快照（`.agents/specs/<slug>/spec.md`）；编排代理随即创建唯一 Draft **Spec PR**（指向默认分支、保留 `Closes` 关键词）作为进度看板，Spec PR 自身不参与评审，仓库可按 `spec/` 前缀跳过评审。合并子代理严格串行合入（仅在存在冲突或分支保护要求 up-to-date 时先同步再等基础检查，不等慢速异步远端评审），经平台 PR 合并（默认优先 squash，遵循仓库默认策略）后立刻 `fetch` 并快进本地 Spec 分支，并更新 Spec PR 看板正文对应行；后续 frontier 直接由静态依赖图与本地 `git log` 推导，不依赖易受上下文压缩影响的内存账本。
-- 全部工单合完后，在 Spec 分支跑一次 `/code-review`；`code-review` 一完成就把 Standards 与 Spec 两轴报告原样评论到 Spec PR，若有修复再补一条短评论链接 Closing PR 与已解决项。若仓库无异步远端评审则直接跳过等待，否则对未终态 **Ticket PR** 退避轮询至上限，核实 findings 后由单个全新修复子代理本地验证；PR 模式下开 **Closing PR**（`base = Spec 分支`，正文 `Refs #n`）并由 fresh merger 按同样平台合并序列合入，不等待其自身异步评审，其 findings 留待下一轮 `/implement-spec`；最终重写 **Spec PR** 正文（固定六块 + 逐行评审提示），按只统计 **Ticket PR** 的二元 **Review coverage** 门禁决定转 Ready（全部完整覆盖）还是保留 Draft（存在任何缺口或超时）。
+- 全部工单合完后，在 Spec 分支跑一次 `/code-review`；`code-review` 一完成就把 Standards 与 Spec 两轴报告原样评论到 Spec PR，若有修复再补一条短评论链接 Closing PR 与已解决项。核实 `code-review` 与已完成远端评审里的 findings 后由单个全新修复子代理本地验证；PR 模式下开 **Closing PR**（`base = Spec 分支`，正文 `Refs #n`）并由 fresh merger 按同样平台合并序列合入，不等待其自身异步评审，其 findings 留待下一轮 `/implement-spec`。收口修复落地后，对所有已合并 **Ticket PR** 的异步评审状态只检查一次，不轮询、不等待；全部结束且完整覆盖（或仓库无异步远端评审）才转 Ready，否则保持 Draft 并逐项列出未完成 PR，交由用户后续等待与修复；最终重写 **Spec PR** 正文（固定六块 + 逐行评审提示）。
 - 顺手在 `/setup-matt-pocock-skills` 的 GitHub/GitLab/Local 模板里补齐了 `Close work through PRs: yes/no` 显式字段（与 `/triage` 专属的 `PRs as a request surface` 彻底解耦），防止代理在远程仓库上误判回本地模式。
 
 ```mermaid
@@ -133,7 +133,7 @@ flowchart LR
     T2["工单 worktree B\n(/tdd + 本地验证)"] --> PR2["Ready Ticket PR #2\n(base = Spec 分支，标题含工单号)"]
     PR1 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地 Spec 分支"| Int["Spec 分支\n(git log 即 frontier 事实源)"]
     PR2 -->|"串行基础检查 → 平台 squash 合并\n立即 fetch 快进本地 Spec 分支"| Int
-    Int --> CR["Step 7: 本地 /code-review\n+ 异步远端评审二元结算"]
+    Int --> CR["Step 7: 本地 /code-review\n+ 单次检查 Ticket PR 异步评审状态"]
     CR --> Fix["单一修复子代理\n(本地验证后开 Closing PR)"]
     Fix --> SpecPR["Spec PR (base = main)\n开工即开 Draft 看板\n收口重写正文 + 评论报告 + 二元 Ready 门禁"]
 ```
@@ -176,7 +176,7 @@ flowchart LR
  ├── engineering/
 -│   └── research/            # 迁入 productivity，改为分级并行通用调研
  │   ├── code-review/         # 升级为自适应 2-3 路并行 + 覆盖未提交改动
- │   ├── implement-spec/      # PR 模式拆出 PR-MODE.md + 两层 PR + 二元门禁 + 防静默降级
+ │   ├── implement-spec/      # PR 模式拆出 PR-MODE.md + 两层 PR + 状态快照门禁 + 防静默降级
  │   └── ...
  ├── productivity/
 +│   ├── brainstorming/       # [新增] 模糊想法开放探索前门

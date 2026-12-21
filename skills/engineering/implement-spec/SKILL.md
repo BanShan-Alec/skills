@@ -45,7 +45,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. Recompute the ready **frontier** from the static blocking graph and landed tickets on the **Spec branch**. Kick off fresh **implementer subagents** for newly unblocked tickets to maintain maximum concurrency.
 
-7. Once all tickets have landed on the **Spec branch**, call the Skill tool with `code-review` on the **Spec branch**. In **PR mode**, settle asynchronous remote reviews on merged **Ticket PRs**, post the `code-review` reports to the **Spec PR**, and land verified fixes through a **Closing PR**, all per `PR-MODE.md`. If there are verified issues to fix, fix all of them in a single fresh **implementer subagent** and confirm local verification passes before landing the fix on the **Spec branch**. If there are no verified issues, skip the fix subagent.
+7. Once all tickets have landed on the **Spec branch**, call the Skill tool with `code-review` on the **Spec branch**. In **PR mode**, check the current asynchronous remote review status of merged **Ticket PRs** once, post the `code-review` reports to the **Spec PR**, and land verified fixes through a **Closing PR**, all per `PR-MODE.md`. If there are verified issues to fix, fix all of them in a single fresh **implementer subagent** and confirm local verification passes before landing the fix on the **Spec branch**. If there are no verified issues, skip the fix subagent.
 
 8. Close out the run:
    - in **PR mode**, finalize the **Spec PR** per `PR-MODE.md`;
