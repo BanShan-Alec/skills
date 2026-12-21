@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.12
+
+### Patch Changes
+
+- [`6ebdb87`](https://github.com/BanShan-Alec/skills/commit/6ebdb87) - `implement-spec` PR 模式去掉 `Review coverage` 二元判定术语，改为直接列出每个已合并 Ticket PR 的异步远端评审状态，并在收口修复落地后只检查一次，不轮询、不等待；评审仍未完成、失败或部分覆盖时保持 Spec PR 为 Draft 并逐项披露，交由用户后续等待与修复。同步在 `GLOSSARY.md` 补充 `Orchestrator`、`Frontier`、`Closeout` 术语并统一 Issue 与 ticket 的用法，根目录 README 新增 implement-spec 工作流与三类 PR 状态机章节（含 Spec PR 看板职责）。
+
 ## 1.5.11
 
 ### Patch Changes
