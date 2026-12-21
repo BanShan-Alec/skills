@@ -20,7 +20,7 @@
 | **技能集范围** | 含 `engineering/`、`productivity/`、`in-progress/`、`misc/` | 精简为 **30 个正式发布技能**（`engineering/` 19 + `productivity/` 11），移除 `in-progress/` 与 `misc/` |
 | **新增技能** | 无 | 新增 [`ask`](./skills/productivity/ask/SKILL.md)（只读提问与方案权衡）、[`brainstorming`](./skills/productivity/brainstorming/SKILL.md)（模糊想法前门）与 [`show-me`](./skills/productivity/show-me/SKILL.md)（可视化结构讲解） |
 | **代码审查** | 2 路并行（Standards + Spec），偏重提交历史 | 升级为**自适应 2–3 路并行**（默认 2 路，复杂运行时改动拆出独立 `Efficiency` 升至 3 路），合并 `Quality & Reuse` 并强制跨仓复用核验，覆盖未提交修改与未追踪文件 |
-| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式采用**Ticket PR 到 Spec 分支，再到 Spec PR**两层流程（细则按需加载于 `PR-MODE.md`）：小体量评审、串行平台合并优先 squash、根据仓库事实源判断当前可开工的工单、Ticket PR 异步评审状态单次快照门禁、**Draft Spec PR 进度看板**与 Closing PR 收口（见[Spec PR 看板职责](#spec-pr-看板职责)） |
+| **规格实施** | 所有工单本地直合集成分支，仅开 1 个大型集成 PR | 保留离线本地路径，PR 模式采用**Ticket PR 到 Spec 分支，再到 Spec PR**两层流程（细则按需加载于 `PR-MODE.md`）：小体量评审、串行平台合并优先 squash、根据仓库事实源判断当前可开工的工单、Ticket PR 异步远端评审状态单次快照门禁、**Draft Spec PR 进度看板**与 Closing PR 收口（见[Spec PR 看板职责](#spec-pr-看板职责)） |
 | **追问交互** | `grilling` 可直接调用；选项无统一字母编号；`grill-me` 直接开问 | `grilling` 设为 model-only；`grill-me` 先识别模糊想法并引导分流至 `/brainstorming`；选项统一用 `A/B/C` 编号防冲突 |
 | **中文与双语支持** | 纯英文 prompt、模板与报告 | 全局语言自适应、跨子代理语言上下文传递、核心产出模板内联双语、架构 HTML 报告双语化及国内资源加载优化 |
 | **元数据与检索** | 英文描述 | 简洁中文 frontmatter 描述，Matt 系列技能统一加 `[matt]` 前缀；`plugin.json` 补全中文检索关键词 |
@@ -117,18 +117,18 @@ flowchart LR
 
 `implement-spec` 面向已经拆成多工单任务图、需要多个 subagent 并行推进的较重 spec。单个 PR 就能评审完的常规需求直接走 `/implement`；只有需要按工单拆分并行实现、而且每张工单都值得单独评审时，才用它。
 
-整个运行由主会话里的**统筹 agent**负责：它读 spec 和工单、决定运行模式、找出当前可开工的工单，再把实现、合并、修复分别派给独立上下文的 **subagent**。全部工单完成后的统一评审与修复，下文简称**收口**。
+整个运行由主会话里的**编排 agent**（Orchestrator）负责：它读 spec 和工单、决定运行模式、找出当前可开工的工单，再把实现、合并、修复分别派给独立上下文的 **subagent**。全部工单完成后的统一评审与修复，下文简称**收口**。
 
 PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes` 开启，或者由用户明确要求 PR。此时流程分两层：**Ticket PR → Spec 分支 → Spec PR**，收口修复另开 **Closing PR**。本地或离线模式不产生 PR，工单直接本地合入 Spec 分支，收口修复也直接提交。
 
 ### 核心流程概览
 
-1. **读 spec 和工单，确定 PR 模式或本地模式**：统筹 agent 读 spec、工单和仓库约定，确定运行模式；PR 模式下加载 `PR-MODE.md`。
-2. **建 Spec 分支并开 Draft Spec PR**：统筹 agent 创建 `spec/<slug>` 分支，首个提交是 spec 文档快照 `.agents/specs/<slug>/spec.md`；PR 模式下随即推送分支并开 Draft Spec PR。
-3. **并行实现当前可开工的工单**：所有阻塞工单都已合入的工单，就是当前可开工的工单；统筹 agent 给每张这样的工单派一个全新 subagent，在独立 worktree 里走 `/tdd`，同步 Spec 分支 tip 并完成本地验证后开 Ready Ticket PR。
+1. **读 spec 和工单，确定 PR 模式或本地模式**：编排 agent 读 spec、工单和仓库约定，确定运行模式；PR 模式下加载 `PR-MODE.md`。
+2. **建 Spec 分支并开 Draft Spec PR**：编排 agent 创建 `spec/<slug>` 分支，首个提交是 spec 文档快照 `.agents/specs/<slug>/spec.md`；PR 模式下随即推送分支并开 Draft Spec PR。
+3. **并行实现当前可开工的工单**：所有阻塞工单都已合入的工单，就是当前可开工的工单；编排 agent 给每张这样的工单派一个全新 subagent，在独立 worktree 里走 `/tdd`，同步 Spec 分支 tip 并完成本地验证后开 Ready Ticket PR。
 4. **逐个合并 Ticket PR**：每个 Ticket PR 由一个全新 subagent 串行合入 Spec 分支；每次合并后快进本地 Spec 分支，并更新 Spec PR 看板对应行。
-5. **统一跑 `/code-review` 并修问题**：全部工单落地后，统筹 agent 在 Spec 分支跑一次 `/code-review`，报告立刻评论到 Spec PR；核实过的 findings 交给一个全新修复 subagent，PR 模式下经 Closing PR 合入。
-6. **检查异步评审状态，决定 Spec PR 是否 Ready**：收口修复落地后，统筹 agent 对所有已合并 Ticket PR 的异步评审状态只检查一次，按门禁（Spec PR 能否转 Ready 的条件）决定 Spec PR 转 Ready 还是保持 Draft。本地模式到 Spec 分支就结束。
+5. **统一跑 `/code-review` 并修问题**：全部工单落地后，编排 agent 在 Spec 分支跑一次 `/code-review`，报告立刻评论到 Spec PR；核实过的 findings 交给一个全新修复 subagent，PR 模式下经 Closing PR 合入。
+6. **检查异步评审状态，决定 Spec PR 是否 Ready**：收口修复落地后，编排 agent 对所有已合并 Ticket PR 的异步远端评审（Asynchronous remote review）状态只检查一次，按门禁（Spec PR 能否转 Ready 的条件）决定 Spec PR 转 Ready 还是保持 Draft。本地模式到 Spec 分支就结束。
 
 ### 三类 PR 状态机
 
@@ -149,7 +149,7 @@ PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes`
 
 #### Spec PR（base = 默认分支）
 
-- Spec 分支首个提交后，统筹 agent 创建 Draft Spec PR；整个运行期它都保持 Draft 作为进度看板，随每个 Ticket PR 合入更新，收口时重写正文并贴 `code-review` 报告评论。
+- Spec 分支首个提交后，编排 agent 创建 Draft Spec PR；整个运行期它都保持 Draft 作为进度看板，随每个 Ticket PR 合入更新，收口时重写正文并贴 `code-review` 报告评论。
 - 门禁满足时（所有已合并 Ticket PR 的异步评审都已结束且完整覆盖，或仓库没有异步评审）转为 Ready；仍有 PR 在排队、进行中、失败或部分覆盖时保持 Draft，并逐项列出。
 - 用户决定合并后，closing keywords 在合入默认分支时统一关闭 spec 与全部子工单。
 - Spec PR 自身不评审：不等待异步评审，也不要求逐行人工评审；仓库可以按 `spec/` 前缀让评审 bot 或 CI 跳过该分支。
