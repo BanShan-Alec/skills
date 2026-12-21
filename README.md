@@ -115,85 +115,52 @@ flowchart LR
 
 ### 简介
 
-`implement-spec` 适合已经拆成多工单任务图、需要多子代理并行推进的较重 spec。与 `/implement` 的边界：单个 PR 就能评审完的常规需求直接走 `/implement`；需要按工单拆分并行实现、且每张工单都值得独立评审时才用 `implement-spec`。
+`implement-spec` 面向已经拆成多工单任务图、需要多个子代理并行推进的较重 spec。单个 PR 就能评审完的常规需求直接走 `/implement`；只有需要按工单拆分并行实现、而且每张工单都值得单独评审时，才用它。
 
-PR 模式（`docs/agents/issue-tracker.md` 声明 `Close work through PRs: yes`，或用户明确要求 PR）下采用两层 PR 流程：**Ticket PR → Spec 分支 → Spec PR**，收口修复另走 **Closing PR**。本地/离线模式不产生 PR：工单直接本地合入 Spec 分支，收口修复直接提交。
+PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes` 开启，或者由用户明确要求 PR。此时流程分两层：**Ticket PR → Spec 分支 → Spec PR**，收口修复另开 **Closing PR**。本地或离线模式不产生 PR，工单直接本地合入 Spec 分支，收口修复也直接提交。
 
 ### 核心流程概览
 
-1. **读图定模式**：读 spec、工单与仓库约定，PR 模式加载 `PR-MODE.md`。
-2. **建 Spec 分支**：命名 `spec/<slug>`，首个提交为 spec 文档快照 `.agents/specs/<slug>/spec.md`；PR 模式随即推送并开 Draft Spec PR。
-3. **Frontier 并行实现**：每个就绪工单派一个全新实现子代理，独立 worktree、`/tdd`，同步 Spec 分支 tip 并本地验证后开 Ready Ticket PR。
-4. **串行合并**：fresh merger 逐个合入 Spec 分支，合并后立即快进本地 Spec 分支并更新 Spec PR 看板对应行。
-5. **收口**：全部工单落地后在 Spec 分支跑一次 `/code-review`，报告立即评论到 Spec PR；核实 findings 交单个修复子代理，PR 模式下经 Closing PR 合入。
-6. **状态快照与门禁**：收口修复落地后，对所有已合并 Ticket PR 的异步评审状态只检查一次，决定 Spec PR 转 Ready 或保持 Draft；本地模式直接结束在 Spec 分支。
+1. **读图定模式**：读 spec、工单和仓库约定；PR 模式加载 `PR-MODE.md`。
+2. **建 Spec 分支**：命名为 `spec/<slug>`，首个提交是 spec 文档快照 `.agents/specs/<slug>/spec.md`；PR 模式随即推送分支并开 Draft Spec PR。
+3. **Frontier 并行实现**：每张就绪工单派一个全新实现子代理，在独立 worktree 里走 `/tdd`，同步 Spec 分支 tip 并完成本地验证后开 Ready Ticket PR。
+4. **串行合并**：fresh merger 逐个合入 Spec 分支；每次合并后快进本地 Spec 分支，并更新 Spec PR 看板对应行。
+5. **收口**：全部工单落地后在 Spec 分支跑一次 `/code-review`，报告立刻评论到 Spec PR；核实过的 findings 交给单个修复子代理，PR 模式下经 Closing PR 合入。
+6. **状态快照与门禁**：收口修复落地后，对所有已合并 Ticket PR 的异步评审状态只检查一次，据此决定 Spec PR 转 Ready 还是保持 Draft。本地模式到 Spec 分支就结束。
 
 ### 三类 PR 状态机
 
-先说明：「排队中 / 进行中 / 已完成」是 Ticket PR 上异步评审任务或 check 的运行状态，不是 PR 本身的状态；PR 本身的状态是 open、Draft、Ready、Merged 这类平台状态。
+先区分两种东西：「排队中 / 进行中 / 已完成」是 Ticket PR 上异步评审任务或 check 的运行状态，不是 PR 的状态；PR 本身只有 open、Draft、Ready、Merged 这类平台状态。
 
 #### Ticket PR（base = Spec 分支）
 
-```mermaid
-stateDiagram-v2
-    [*] --> Ready: 实现子代理本地验证通过后创建（base = Spec 分支）
-    Ready --> Merged: 基线检查通过，merger 串行 squash 合入
-    Merged --> [*]
-    note right of Ready
-        异步评审独立运行：排队中 → 进行中 → 已完成
-        不阻塞合并，只作为收口状态快照的输入
-    end note
-```
-
-- 创建即 Ready，没有中途 Draft 阶段；只等仓库要求的基线检查，不等慢速异步评审。
-- 合入后本地 Spec 分支 fast-forward，看板对应行更新。
-- 合入不会关闭工单 issue（base 不是默认分支），issue 由 Spec PR 合入默认分支时统一关闭。
+- 实现子代理本地验证通过后创建，创建时就是 Ready，没有中途 Draft；它只等仓库要求的基线检查，不等慢速异步评审。
+- 基线检查通过后由 merger 串行 squash 合入，状态变为 Merged；随后本地 Spec 分支 fast-forward，看板对应行更新。
+- 它身上的异步评审独立运行（排队中 → 进行中 → 已完成），不阻塞合并，只作为收口状态快照的输入。
+- 合入不会关闭工单 issue（base 不是默认分支），这些 issue 要等 Spec PR 合入默认分支时才统一关闭。
 
 #### Closing PR（base = Spec 分支）
 
-```mermaid
-stateDiagram-v2
-    [*] --> Ready: 存在已核实 findings 时，修复子代理本地验证通过后创建（base = Spec 分支）
-    Ready --> Merged: 基线检查通过，fresh merger 按同一合并序列合入
-    Merged --> [*]
-    note right of Ready
-        自身异步评审独立运行，不阻塞合并
-        不计入 Spec PR 门禁，findings 留给下一轮
-    end note
-```
-
-- 只有存在已核实问题（来自 `code-review` 或已完成远端评审）时才创建；没有则不存在该 PR。
-- 合并序列与 Ticket PR 相同：只等基线检查、优先 squash、合并后快进本地 Spec 分支。
-- 自身异步评审不阻塞合并，也不计入 Spec PR 门禁，其 findings 留给下一轮 `/implement-spec`。
+- 只有存在已核实问题（来自 `code-review` 或已完成的远端评审）时才创建，创建时就是 Ready；没有已核实问题就没有这个 PR。
+- 修复子代理本地验证通过后创建，由 fresh merger 按与 Ticket PR 相同的序列合入：只等基线检查、优先 squash、合并后快进本地 Spec 分支，最终变为 Merged。
+- 它自身的异步评审独立运行，不阻塞合并，也不计入 Spec PR 门禁，findings 留给下一轮 `/implement-spec`。
 
 #### Spec PR（base = 默认分支）
 
-```mermaid
-stateDiagram-v2
-    [*] --> Draft: Spec 分支首个提交后由编排代理创建（base = 默认分支）
-    Draft --> Ready: 收口修复落地，且全部已合并 Ticket PR 评审已结束并完整覆盖（或仓库无异步评审）
-    Draft --> Draft: 仍有排队/进行中/失败/部分覆盖，保持 Draft 并逐项列出
-    Ready --> Merged: 用户决定合并，closing keywords 统一关闭 spec 与子工单
-    Merged --> [*]
-    note right of Draft
-        运行期作为进度看板，随 Ticket PR 合入更新
-        Spec PR 自身不评审
-    end note
-```
-
-- 开工即创建 Draft，整个运行期作为进度看板；收口时重写正文并贴 `code-review` 报告评论。
-- Spec PR 自身不评审：不等待异步评审，不要求逐行人工评审，最终是否合并由用户决定；仓库可按 `spec/` 前缀让评审 bot 或 CI 跳过该分支。
-- 门禁：所有已合并 Ticket PR 的异步评审都已结束且完整覆盖，或仓库无异步评审时转 Ready；任一 PR 仍在排队、进行中、失败或部分覆盖则保持 Draft 并逐项列出，交由用户后续等待与修复。
+- Spec 分支首个提交后，编排代理创建 Draft Spec PR；整个运行期它都保持 Draft 作为进度看板，随每个 Ticket PR 合入更新，收口时重写正文并贴 `code-review` 报告评论。
+- 门禁满足时（所有已合并 Ticket PR 的异步评审都已结束且完整覆盖，或仓库没有异步评审）转为 Ready；仍有 PR 在排队、进行中、失败或部分覆盖时保持 Draft，并逐项列出。
+- 用户决定合并后，closing keywords 在合入默认分支时统一关闭 spec 与全部子工单。
+- Spec PR 自身不评审：不等待异步评审，也不要求逐行人工评审；仓库可以按 `spec/` 前缀让评审 bot 或 CI 跳过该分支。
 
 ### 评审与门禁边界
 
-- 逐行评审在 Ticket PR 与 Closing PR；Spec PR 只是看板，不需要逐行审。
-- 只有已合并 Ticket PR 的异步评审参与 Spec PR 门禁；Closing PR 与 Spec PR 自身的异步评审不计入。
-- 异步评审状态只检查一次，不轮询、不等待；收口时已完成的 findings 本轮修复，未完成评审的 findings 留给用户后续处理。
+- 逐行评审发生在 Ticket PR 与 Closing PR；Spec PR 只是看板，不需要逐行审。
+- 只有已合并 Ticket PR 的异步评审参与 Spec PR 门禁；Closing PR 与 Spec PR 自身的异步评审都不计入。
+- 异步评审状态只检查一次，不轮询也不等待；收口时已完成的 findings 在本轮修掉，未完成评审的 findings 留给用户后续处理。
 
 ### Spec PR 看板职责
 
-在 `implement-spec` 的 PR 模式下，**Spec PR 不是逐行评审对象，而是整份 spec 的进度看板**：建好 `spec/<slug>` 分支并提交 spec 文档快照作为首个提交后立即创建 Draft Spec PR（指向默认分支并保留 `Closes` 关键词），此后随每个 Ticket PR 合入更新对应行；收口时重写正文，按已合并 Ticket PR 的异步评审状态快照决定 Ready 或 Draft。它自身不评审，逐行评审在 Ticket PR 与 Closing PR。
+Spec PR 在运行期就是整份 spec 的进度看板，不是逐行评审对象。它开工即开 Draft，随 Ticket PR 合入更新，收口时重写正文并按异步评审状态快照决定 Ready 或 Draft；自身不评审，逐行评审在 Ticket PR 与 Closing PR。
 
 ```mermaid
 flowchart LR
