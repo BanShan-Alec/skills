@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.13
+
+### Patch Changes
+
+- [`28d6482`](https://github.com/BanShan-Alec/skills/commit/28d64825ac8bd028165c30a7a258919c7538cdb4) - 统一追问与初始化配置的推荐回复口令：`grilling`（含 `grill-me`、`grill-with-docs` 等入口）每轮固定提示回复“都按推荐”接受本轮全部推荐，并支持按题号单独覆盖；`setup-matt-pocock-skills` 单项确认固定为“按推荐”，同时让 triage 标签问题跟随用户语言；`grill-me` 模糊想法直接进入追问的兜底回复固定为“继续”（英文 `continue`）。同步更新对应文档页。
+
 ## 1.5.12
 
 ### Patch Changes
