@@ -27,7 +27,7 @@ You commit all of it as markdown. There is no user-level or global mode. The con
 
 ## The three decisions
 
-It starts each section with the recommended answer, and skips any question its exploration already answered. Most runs need only two confirmations.
+It starts each question with the recommended answer, and skips any question its exploration already answered. Each question closes with the fixed line `回复“按推荐”采用推荐方案。`: replying `按推荐` accepts that section's recommendation, while naming a specific alternative overrides it. The label question itself follows your conversation language, so a Chinese session never switches to an English `(recommended: yes)` prompt. Most runs need only two confirmations.
 
 | Decision | What it proposes | When it asks |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 - `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
+- Every confirmation prompt ends with `回复“按推荐”采用推荐方案。`, and replying `按推荐` applies that section's recommendation.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 

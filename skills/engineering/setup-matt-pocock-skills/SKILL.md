@@ -34,7 +34,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
+Lead each section that asks a question with its recommended answer, then end that section with this exact line verbatim: `回复“按推荐”采用推荐方案。` When the user replies `按推荐`, apply that section's recommended answer and move to the next section; a specific alternative from the user overrides the recommendation. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
 
 **Section A: Issue tracker.**
 
@@ -53,11 +53,13 @@ A GitHub or GitLab tracker needs a reachable repo. When the user picks one and n
 
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
-If it is installed, ask exactly one question:
+If it is installed, ask exactly one question in the user's language, stating the recommended answer in the question and using the fixed closing line. In Chinese, ask:
 
-> Do you want to keep the default triage labels? (recommended: **yes**)
+> 是否保留默认 triage 标签？（推荐：保留）
+>
+> 回复“按推荐”采用推荐方案。
 
-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
+The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On `按推荐` (or an explicit yes), write them as-is. Only if the user declines, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
 
 **Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
 

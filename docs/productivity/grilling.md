@@ -24,7 +24,7 @@ The skill rests on three ideas.
 
 The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions the agent can ask yet. A **round** is one frontier, asked in full and answered in full.
 
-Inside a round, every question has a fixed format: numbered and titled behind a `❓`, then the body (with multiple-choice options labeled `A.`, `B.`, `C.` and separated by a blank line so they are easy to scan and do not collide with question numbers), then the agent's recommended answer alone on a `➡️` line. This format lets you answer a round concisely ("1 yes, 2 B, 3 no, here's why") instead of by quoting questions back. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+Inside a round, every question has a fixed format: numbered and titled behind a `❓`, then the body (with multiple-choice options labeled `A.`, `B.`, `C.` and separated by a blank line so they are easy to scan and do not collide with question numbers), then the agent's recommended answer alone on a `➡️` line. This format lets you answer a round concisely ("1 yes, 2 B, 3 no, here's why") instead of by quoting questions back. Every round closes with the fixed line `回复“都按推荐”可接受本轮全部推荐，也可以按题号单独调整。`: replying `都按推荐` accepts every recommendation in that round, while still letting you override individual questions by number. Questions are worded so that "yes" accepts the recommendation. If a question is ever worded poorly and its recommendation points the other way, answer the recommendation and say so.
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
@@ -75,6 +75,7 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 ## It's working if
 
 - A round arrives as a numbered list, each question with its recommendation on a separate `➡️` line, and you can answer the whole round by number.
+- Every round ends with the fixed `都按推荐` prompt, never a variant such as "all yes".
 - Nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.

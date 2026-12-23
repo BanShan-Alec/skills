@@ -8,7 +8,7 @@ It is **[stateless](https://www.aihero.dev/ai-coding-dictionary/stateless)**. It
 
 You invoke this by typing `/grill-me`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. Start it in a **fresh conversation**, not on top of a plan you already had an agent write.
 
-Reach for it as soon as you have a plan, draft, or decision worth stress-testing (a feature, a product direction, a business call, a piece of writing), and before you commit to it. If your idea is still completely vague with thin intent and no clear shape yet, `/grill-me` pauses before starting the rounds, suggests running `/brainstorming` first for open exploration, and lets you reply to continue straight into grilling if you prefer. If you can already specify the thing precisely, you don't need to grill it.
+Reach for it as soon as you have a plan, draft, or decision worth stress-testing (a feature, a product direction, a business call, a piece of writing), and before you commit to it. If your idea is still completely vague with thin intent and no clear shape yet, `/grill-me` pauses before starting the rounds, suggests running `/brainstorming` first for open exploration, and offers a fixed fallback to skip straight into grilling. In Chinese that line is always `如果仍想直接进入追问，回复“继续”即可。` (in English, reply `"continue"`), so the shortcut keyword is predictable. If you can already specify the thing precisely, you don't need to grill it.
 
 Which grilling or exploration skill you want depends on what is in front of you:
 
@@ -41,6 +41,7 @@ Sessions grow too long when you try to talk through an ungrillable question. The
 
 - You disagree with something. A session with no pushback from you is a session you didn't need.
 - Questions arrive in a few rounds, not one at a time for a long time, and later rounds clearly build on what you said earlier.
+- If it suggests `/brainstorming` first, it closes with the fixed `回复“继续”` fallback (or the fixed English equivalent) rather than an improvised keyword.
 - You end up somewhere you didn't expect, because a question showed you a decision you had been making without noticing.
 - At the end you could defend each choice to someone who wasn't there.
 
