@@ -1,8 +1,12 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+ADRs live in `docs/adr/` and are named `YYYYMMDD-<slug>.md` by creation date: `20261222-event-sourced-orders.md`, `20270108-postgres-for-write-model.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
+
+## Repository overrides
+
+Repository rules override every default in this file. If `AGENTS.md`, `CLAUDE.md`, or `docs/agents/domain.md` states an ADR rule (location, filename convention, citation format, or what happens when a decision changes), follow the repository rule directly instead of the default below.
 
 ## Template
 
@@ -23,11 +27,24 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## When a decision changes
 
-The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When a later decision replaces an ADR that genuinely held, write the new ADR and keep the old file at its current path and filename.
 
-## Numbering
+1. In the new ADR, add `Supersedes: [old title](./old-filename.md)` right below the opening paragraph, and record the dropped approach in Considered Options when its rejection is non-obvious.
+2. In the old ADR, insert `> Superseded by [new title](./new-filename.md)` directly under its `#` title line and leave the rest of its text unchanged.
 
-Scan `docs/adr/` for the highest existing number and increment by one.
+Anyone or any agent opening the old ADR sees the replacement link before the old reasoning. When reading an ADR for current behaviour, follow its `Superseded by` link first.
+
+Delete an ADR outright only when it fails the bar below: a choice that was never hard to reverse, surprising, or a real trade-off adds noise rather than history.
+
+## Naming and citations
+
+Name a new ADR `YYYYMMDD-<slug>.md` using its creation date and a short dash-case slug that describes the decision, such as `20261222-event-sourced-orders.md`. Use the date and slug, never a scan for the highest number.
+
+Parallel branches writing different decisions get different slugs, so their filenames do not collide. If two branches happen to pick the exact same `YYYYMMDD-<slug>.md` filename, Git reports an add/add conflict on merge instead of silently reusing a number. To resolve that collision, give only your unmerged file a more specific slug. Keep any ADR that is already on the base branch at its merged filename.
+
+Cite a date-named ADR as `ADR-` plus its full filename stem: `ADR-YYYYMMDD-<slug>`, for example `ADR-20261222-event-sourced-orders`. In Markdown, make that label a relative link to the file, such as `[ADR-20261222-event-sourced-orders](./20261222-event-sourced-orders.md)`; in code comments or plain text, the identifier alone is enough. Always include both the date and the slug in the citation: a date alone (`ADR-20261222` or `ADR 2026-12-22`) breaks uniqueness once a second ADR lands on the same date, and a slug without its date can collide with another date's slug.
+
+Existing numbered ADRs (`0001-slug.md`, `0002-slug.md`) keep their filenames and their `ADR-000N` references. Both forms can live in `docs/adr/` at the same time.
 
 ## When to offer an ADR
 

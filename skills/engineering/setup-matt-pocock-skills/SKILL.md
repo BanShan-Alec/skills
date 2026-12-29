@@ -65,6 +65,8 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
+While exploring for Section C, also check existing `docs/adr/` files and repo instructions for house ADR conventions that differ from [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md): a custom ADR directory, sequential `NNNN-slug.md` filenames, or an `ADR-NNNN` citation convention. When you find such rules, write them into `docs/agents/domain.md` under `## ADR convention overrides` and replace its placeholder paragraph. When you find none, leave that placeholder in place so future skill default updates still apply.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:

@@ -18,8 +18,8 @@ Single-context repo (most repos):
 /
 ├── GLOSSARY.md
 ├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
+│   ├── 20261222-event-sourced-orders.md
+│   └── 20270108-postgres-for-write-model.md
 └── src/
 ```
 
@@ -38,6 +38,12 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         └── docs/adr/
 ```
 
+## ADR convention overrides
+
+Rules listed in this section override the defaults in `domain-modeling`'s `ADR-FORMAT.md` (ADR location, filename convention, citation format, and what happens when a decision changes).
+
+No repo-specific overrides are recorded yet. When this repo has an ADR convention that differs from the skill default (for example `NNNN-slug.md` numbering, a custom ADR directory, or an `ADR-NNNN` citation style), write the rules here and delete this placeholder paragraph.
+
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
@@ -48,4 +54,6 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _Contradicts ADR-20261222-event-sourced-orders (event-sourced orders), but worth reopening because…_
+
+Cite by the full identifier (`ADR-YYYYMMDD-<slug>` for date-named ADRs, or the existing `ADR-000N` for legacy numbered ADRs), link it with a relative path in Markdown documents, and follow a `Superseded by` banner before treating an ADR as current.

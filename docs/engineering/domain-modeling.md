@@ -24,7 +24,7 @@ Reach for it when the *words* are the problem:
 None up front. The skill writes into two places and creates both lazily:
 
 - **`GLOSSARY.md`** at the repo root. The skill creates it when you settle the first term. In a repo with a `GLOSSARY-MAP.md` at the root, terms go into the per-context `GLOSSARY.md` the map points at instead.
-- **`docs/adr/`**. The skill creates it with the first ADR that clears the bar.
+- **`docs/adr/`**. The skill creates it with the first ADR that clears the bar. New files are named `YYYYMMDD-<slug>.md` by creation date; any existing numbered ADRs stay untouched.
 
 Nothing needs to exist before you start, and the skill creates nothing in advance.
 
@@ -32,7 +32,7 @@ Nothing needs to exist before you start, and the skill creates nothing in advanc
 
 The glossary and the ADR have different bars. Most of the trouble with this skill comes from mixing them up.
 
-| | `GLOSSARY.md` | `docs/adr/NNNN-slug.md` |
+| | `GLOSSARY.md` | `docs/adr/YYYYMMDD-slug.md` |
 | --- | --- | --- |
 | Holds | Terms. What a thing **is**, in one or two sentences, with rejected synonyms under `_Avoid_` | One decision, in one to three sentences: context, choice, reason |
 | Bar to write | A vague term became canonical | **All three**: hard to reverse, surprising without context, the result of a real trade-off |
@@ -42,6 +42,14 @@ The glossary and the ADR have different bars. Most of the trouble with this skil
 Miss any one of the ADR's three tests and there is no ADR. An easily-reversed decision will just get reversed; an unsurprising one is nobody's question; one with no real alternative records that you did the obvious thing.
 
 The `GLOSSARY.md` rule matters most, because it is the one that breaks in practice. **It is a glossary and nothing else.** Left unchecked, models treat "write to `GLOSSARY.md`" as permission to persist every answer you give, and the file turns into a running spec. This is the most-reported problem with the skill, across several models.
+
+## How ADRs are named, cited, and retired
+
+| Concern | Default rule | Why |
+| --- | --- | --- |
+| Filename | `YYYYMMDD-<slug>.md`, using creation date and a short dash-case slug | Parallel branches do not compete for `max + 1`. Different decisions get different filenames, and the rare same-day same-slug collision is a loud Git add/add conflict rather than two files silently sharing a number |
+| Citation | `ADR-YYYYMMDD-<slug>` (the full filename stem with `ADR-`), linked relatively in Markdown and written plainly in code comments | Date-only shorthand becomes ambiguous once a second ADR merges under the same date. Legacy `ADR-000N` references keep working because existing files are never renamed |
+| Replacing a decision | Keep the old file in place with a `> Superseded by [title](./new-file.md)` line directly under its title, and put `Supersedes: [old title](./old-file.md)` in the new ADR | Links and code comments pointing at the old filename still resolve, and a reader opening the old file sees the replacement before the stale reasoning. ADRs that fail the three-part bar are deleted instead |
 
 ## Cross-referencing, and where it stops
 
@@ -66,8 +74,11 @@ It was removed, and it was not deprecated. Its job moved into `domain-modeling`,
 **How do I get a glossary for a codebase that has none?**
 Ask for it explicitly rather than waiting for it to accumulate. `/grill-with-docs help me scaffold my existing repo with a GLOSSARY.md` is the documented route. Expect a long interrogation. One user reported more than 50 questions before the file was in shape. Incidental use builds the glossary far too slowly on a brownfield repo.
 
+**Why are new ADRs named by date instead of `0001`, `0002`?**
+Sequential numbers turn parallel branches into a counter race: each branch scans what has merged, picks the same highest number plus one, and lands different filenames that silently share a number. Renaming one afterwards breaks every `ADR-NNNN` reference already written in code comments and docs. A date plus a descriptive slug needs no central counter, sorts chronologically, and turns a true name collision into a Git merge conflict you can see.
+
 **Can I keep the domain model and use my own ADR format?**
-Not cleanly today. The glossary half and the ADR half ship in one skill, so a team with an established ADR convention (different template, different location, different naming) gets instructions that conflict with its house style. The current options are to copy the skill locally and edit it, or to override the ADR conventions in your repo's own agent docs. Splitting the two apart is [an open request](https://github.com/mattpocock/skills/issues/557).
+Yes. Rules in `docs/agents/domain.md`, `AGENTS.md`, or `CLAUDE.md` override the skill's ADR defaults directly: location, filename convention, citation format, and what happens when a decision changes. You do not need to edit the skill files or rename your existing ADRs. Running `/setup-matt-pocock-skills` records existing non-default ADR rules into the `## ADR convention overrides` section of `docs/agents/domain.md` for you. The glossary half and the ADR half still ship in one skill; splitting them apart is not planned upstream ([issue #557](https://github.com/mattpocock/skills/issues/557), closed as not planned).
 
 **Does a glossary actually earn its keep? It is one more artifact to review, and it can go stale.**
 Sometimes it does not. DDD gets less useful the closer it gets to the implementation. The payoff is upstream, in naming and concept alignment, not in aggregates and layer ceremony. Synonym control matters at naming boundaries: module names, table names, status enums, issue titles, CLI commands. It matters much less in ordinary prose. There is also an objection that domain terms compress communication *between humans* who already share them, and that an agent responds the same way to the plain-English description. On that reading, the glossary's value is keeping you and your reviewers aligned with what the agent is doing, not making the agent better. On a one-day build, skip it. And an unreviewed, agent-authored glossary is worse than none: it fills with confident claims that later sessions treat as true.
@@ -80,6 +91,7 @@ No, and there is no plan for a skill that does. A domain language you do not und
 - It stops you mid-sentence to ask which of two things you meant, instead of picking one and moving on.
 - `GLOSSARY.md` changes **during** the conversation, not in a burst at the end.
 - It refuses to write an ADR for something you could undo tomorrow, and says which of the three tests failed.
+- New ADRs are named `YYYYMMDD-<slug>.md` and cited as `ADR-YYYYMMDD-<slug>` (or a relative link), and a replaced ADR stays at its old path with a `Superseded by` line under its title.
 - New entries define what a thing *is* in one or two sentences and name the words you are giving up under `_Avoid_`.
 - It quotes your code back at you when your code and your sentence disagree.
 - `GLOSSARY.md` gets shorter as often as it gets longer.

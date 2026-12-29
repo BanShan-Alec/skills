@@ -35,6 +35,8 @@ It starts each question with the recommended answer, and skips any question its 
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
 | **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
 
+The `domain.md` template also carries an `## ADR convention overrides` section. When setup finds existing ADR rules in the repo that differ from `domain-modeling`'s defaults (for example `NNNN-slug.md` numbering or a custom ADR folder), it records them there and those rules override the skill defaults. Otherwise it leaves the placeholder untouched, so defaults are not frozen in a generated file and future skill updates still apply.
+
 The tracker options:
 
 | Option | Where issues live | Needs |
@@ -71,7 +73,7 @@ It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` wh
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
-No. It configures three things: tracker, labels, doc layout. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
+No. It configures three things: tracker, labels, doc layout. ADR location, naming, citation, and lifecycle rules count as doc layout: record them under `## ADR convention overrides` in `docs/agents/domain.md` and they override `domain-modeling`'s ADR defaults. Other per-user preferences still belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
 
 **Can I keep the config in `~/.claude` instead of committing it to every repo?**
 
