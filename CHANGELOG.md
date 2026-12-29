@@ -1,5 +1,12 @@
 # mattpocock-skills
 
+## 1.5.14
+
+### Patch Changes
+
+- [`9e9fb61`](https://github.com/BanShan-Alec/skills/commit/9e9fb61653c0810846c032a5676d65e61fc4876e) - `domain-modeling` 新 ADR 默认命名由 `NNNN` 顺序号改为 `YYYYMMDD-<slug>.md`，消除并行分支 `max+1` 静默撞号；引用统一为 `ADR-YYYYMMDD-<slug>`（完整文件名主体），禁止裸日期简写，既有数字编号 ADR 与 `ADR-000N` 引用原样保留；决策更替改为保留旧文件原位不动、标题下方加 `Superseded by` 链接并在新 ADR 写 `Supersedes`（不达门槛的废稿仍可删除）；`AGENTS.md`、`CLAUDE.md`、`docs/agents/domain.md` 中的仓库 ADR 规则直接覆盖技能默认。同步更新 `setup-matt-pocock-skills` 的 `domain.md` 覆盖槽位与 Section C 探测逻辑、`improve-codebase-architecture` 示例及相关文档页。
+- [`393eb13`](https://github.com/BanShan-Alec/skills/commit/393eb130f490042d7d00a58a63815dda4ce65060) - 修正 `setup-matt-pocock-skills` GitLab 模板中的评论命令为 `glab mr note create`（同步自上游 `6634aff`）。
+
 ## 1.5.13
 
 ### Patch Changes
