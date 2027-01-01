@@ -23,17 +23,17 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 
 ## The Spec branch
 
-Everything lands on one branch, named `spec/<slug>` and seeded with the spec document snapshot at `.agents/specs/<slug>/spec.md` as its first commit. Each implementer:
+Everything lands on one branch, named `spec/<slug>` and seeded with the spec document snapshot at `.agents/specs/<slug>/spec.md` as its first commit. When the run mode, branch state, and task graph are unambiguous, the orchestrator proceeds directly; it only pauses for a brief 2-3 line confirmation when there is an anomaly or ambiguity (such as multiple similar `spec/` branches, a flat multi-ticket graph that looks missing blocking edges, or missing PR-mode configuration). If `spec/<slug>` already exists, it resumes from the existing **Spec branch** and **Spec PR** instead of starting over, skipping straight to closeout when every ticket has already landed. Each implementer:
 
 1. confirms its worktree is based on the **Spec branch** before it starts,
-2. builds its ticket with [tdd](./tdd.md), red-green one slice at a time,
-3. merges the **Spec branch** tip into its own branch and verifies locally before reporting done.
+2. builds its ticket with [tdd](./tdd.md), red-green one slice at a time, reusing existing codebase helpers, house components, standard library features, and installed dependencies rather than adding unrequested abstractions or packages (without cutting validation, error handling, or security checks),
+3. merges the **Spec branch** tip into its own branch (normal merge commit, never force pushing) and verifies locally before reporting done.
 
 The tracker decides how tickets land on that branch and whether pull requests exist at all:
 
 | Mode | When it runs | How work lands |
 | --- | --- | --- |
-| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the **Spec branch** via its own **Ticket PR** (merged serially on baseline checks). The **Spec PR** targets the default branch, opens as a draft dashboard from the **Spec branch**'s first commit, and is updated by each merger subagent as tickets land. Closeout runs `code-review`, checks the current asynchronous remote review status of merged **Ticket PRs** once, and marks the **Spec PR** ready only when every one of those reviews has finished with full coverage (or the repository has no asynchronous remote reviews). Verified closeout fixes land via a **Closing PR** targeting the **Spec branch**. Detailed protocol in `PR-MODE.md`. |
+| **PR mode** | `Close work through PRs: yes` in `docs/agents/issue-tracker.md`, or you ask for PRs (remote trackers without that flag check `AGENTS.md` / `CONTRIBUTING.md` or confirm with you rather than silently falling back to local mode) | Each ticket lands on the **Spec branch** via its own **Ticket PR** (merged serially on baseline checks; normal merge commits only, no force push). The **Spec PR** targets the default branch, opens as a draft dashboard from the **Spec branch**'s first commit (or is reused on resume), and is updated by each merger subagent as tickets land. Closeout runs `code-review`, collects unhandled asynchronous remote review findings on merged **Ticket PRs** (and any prior **Closing PR**) respecting the repository's decision ledger, lands verified fixes via a **Closing PR**, records fixed and dismissed outcomes in the ledger (and replies/resolves only when actual unresolved inline review threads exist, leaving dismissed human threads OPEN), checks the current asynchronous remote review status once, and marks the **Spec PR** ready only when every one of those reviews has finished with full coverage (or the repository has no asynchronous remote reviews). Detailed protocol in `PR-MODE.md`. |
 | **Local mode** | `Close work through PRs: no`, or an offline/local markdown tracker with no PR requested | Each ticket merges locally into the **Spec branch** as a fast-forward (referencing its ticket ID in the commit message). The run ends on the **Spec branch** with every ticket resolved the way your tracker closes work. |
 
 Only merged **Ticket PRs**' asynchronous remote reviews gate the **Spec PR**; **Closing PR** and **Spec PR** reviews are excluded, and the **Spec PR** itself is not reviewed. Reviews still queued or in progress at the single status check keep the **Spec PR** in draft for you to wait on and fix later. A repository can configure its review bots or CI to skip reviews on `spec/` branches, since per-ticket review lives on the **Ticket PRs** and closeout review on the **Closing PR**.
@@ -77,6 +77,10 @@ The **Spec PR** opens as a draft right after the spec document snapshot becomes 
 
 The **Closing PR** gets its own asynchronous review, which does not block merging or gate the **Spec PR**; its findings belong to the next `/implement-spec` run. The **Spec PR** body lists the **Closing PR** and discloses its review state (finished, pending, or not declared).
 
+**What happens when I re-run `/implement-spec` after an interruption or after slow asynchronous reviews finish?**
+
+It resumes in place. When `spec/<slug>` (and its **Spec PR**) already exists, the orchestrator skips branch creation and the spec snapshot commit, computes the remaining frontier from `git log`, and jumps straight to closeout if all tickets have already landed. In PR mode, closeout skips items already recorded in the repository's decision ledger (such as a **Spec PR** rollup comment), writes new fix/dismissal outcomes into that ledger (avoiding spam replies on already-merged **Ticket PRs** for aggregated bot summaries), and only replies to or resolves inline `reviewThreads` when they actually exist (leaving dismissed human threads OPEN so the human keeps the final call).
+
 **What should I look at in the Spec PR?**
 
 The **Spec PR** body tells you four things: the one-line goal and spec link, the ticket checklist with each **Ticket PR** link and merged status, the **Closing PR** link and its review state, and the current asynchronous review status of each merged **Ticket PR**. The `code-review` reports are comments on the **Spec PR**. Line-by-line review lives on the **Ticket PRs** and the **Closing PR**; the **Spec PR** itself is not line-by-line reviewed.
@@ -91,13 +95,15 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 
 ## It's working if
 
+- When the run mode, branch state, and task graph are clear, it proceeds without unnecessary confirmation; it only pauses when there is an anomaly or ambiguity.
+- Re-running `/implement-spec` on an existing `spec/<slug>` resumes without duplicating the Spec branch or Spec PR, and jumps straight to closeout once all tickets have landed.
 - Several implementers are running at once whenever the graph allows, not one after another.
 - A ticket starts as soon as its last blocker lands on the **Spec branch**, derived from Spec-branch history rather than closed issues.
-- Every ticket's trace shows `tdd` running, with a failing test before the code, and the orchestrator delegates all hands-on work (including debugging) to fresh subagents.
-- In PR mode, the **Spec PR** opens as a draft right after the **Spec branch**'s first commit and is updated as each **Ticket PR** lands.
+- Every ticket's trace shows `tdd` running, with a failing test before the code, reusing existing helpers/dependencies without cutting validation or error handling, and the orchestrator delegates all hands-on work (including debugging) to fresh subagents.
+- In PR mode, the **Spec PR** opens as a draft right after the **Spec branch**'s first commit and is updated as each **Ticket PR** lands; branches never force push, so inline review comments stay anchored.
 - Every ticket lands serially through its own merged **Ticket PR**, and the local **Spec branch** stays synced after each merge.
-- Verified closeout fixes land through a merged **Closing PR**, and the `code-review` reports are commented on the **Spec PR** as soon as `code-review` finishes.
-- The **Spec PR** body alone tells you which tickets landed, what closeout changed, and the asynchronous review status of each merged **Ticket PR**; its ready state matches whether all those reviews finished with full coverage and it is not itself reviewed.
+- Verified closeout fixes land through a merged **Closing PR**, `code-review` reports are commented on the **Spec PR** as soon as `code-review` finishes, and handled outcomes are persisted in the repository's decision ledger (with inline review threads replied/resolved only when present, and dismissed human threads kept OPEN).
+- The **Spec PR** body alone tells you which tickets landed, what closeout changed, and the asynchronous review status of each merged **Ticket PR**; its ready state matches whether all those reviews finished with full coverage and it is not itself reviewed, and the final report closes with 1-2 lines noting anything not checked and any known risks.
 - In local mode, merges into the **Spec branch** are fast-forwards and the run ends on the **Spec branch** with every ticket resolved.
 
 ## Where it fits
