@@ -50,12 +50,13 @@
   - `grill-me` 在调用 `grilling` 前先判断想法是否仍处于模糊阶段，若是则暂停并建议先走 `/brainstorming`（同时保留“回复继续直接进入追问”的兜底路径）。
   - `grilling` 设为 model-only（`user-invocable: false`），从 `/` 菜单隐藏，统一由 `/grill-me`、`/grill-with-docs` 等上层入口调度。
   - `brainstorming` 与 `grilling` 的固定选项统一改用大写字母编号（`A.`、`B.`、`C.`），避免与问题编号（`Q1`、`Q2`）混淆，也方便直接回复字母作答。
-- **[`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md)**：HTML 架构审查报告完成双语标签适配，并针对国内网络环境优化了静态资源加载。
+- **[`improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md)**：HTML 架构审查报告完成双语标签适配并优化国内静态资源加载；守住 YAGNI 热点主线，仅在提交热点分散时优先关注缺乏测试入口（seam）的高风险核心链路，建议删除或合并浅层模块前强制全仓核验测试、配置与动态/字符串引用防误报。
 - **[`wait-what`](./skills/productivity/wait-what/SKILL.md)**：修复上游硬编码为英文输出的限制，在中文会话中自动使用浅白技术中文并结合 `GLOSSARY.md` 领域术语重新讲解。
 - **[`research`](./skills/productivity/research/SKILL.md)**：从 `engineering/` 迁移至 `productivity/` 覆盖代码与非代码通用调研；采用分级深度模式（窄问题默认单后台子代理，宽泛综述或多角度对比按需拆解为 2–4 路并行子代理），补齐每路 8–12 步预算、拖尾熔断、2 句话顶层结论与“未解决/分歧（Unresolved）”章节，并支持工作区落盘（默认 `.scratch/research/<topic>.md`）与无工作区对话直出自适应。
 - **[`implement-spec`](./skills/engineering/implement-spec/SKILL.md)**：
   - **修改缘由**：上游版本把所有工单分支在本地直接合并进集成分支，最后只对外开一个汇集全部改动的大型集成 PR，评审无法逐工单覆盖，也缺乏单工单级提交溯源。
-  - **改动与收益**：完整保留本地/离线无 PR 路径与零仓库耦合，PR 模式改为 **Ticket PR → Spec 分支 → Spec PR** 两层流程，并新增 **Closing PR** 承载经评审的收口修复：逐工单小体量评审、串行合并优先 squash、根据静态依赖图与 `git log` 判断当前可开工的工单、`code-review` 报告即时评论到 Spec PR、以已合并 Ticket PR 的异步评审状态单次快照作为 Ready 门禁。完整工作流、三类 PR 状态机与 Spec PR 看板职责见 [implement-spec 工作流与三类 PR 状态机](#implement-spec-工作流与三类-pr-状态机)。
+  - **改动与收益**：完整保留本地/离线无 PR 路径与零仓库耦合，PR 模式改为 **Ticket PR → Spec 分支 → Spec PR** 两层流程，并新增 **Closing PR** 承载经评审的收口修复：支持异常/歧义前向确认与 `spec/<slug>` 断点续跑、并行 implementer 编码纪律（复用优先且不削减安全底线）、禁止 `force push` 保护行内评论锚点、仓库决策账本优先 + 行内 `reviewThreads` 按需回写/分角色 Resolve（人类驳回保持 OPEN）、收尾 1-2 行未检项与风险声明，以及以已合并 Ticket PR 异步评审状态单次快照作为 Ready 门禁。完整工作流、三类 PR 状态机与 Spec PR 看板职责见 [implement-spec 工作流与三类 PR 状态机](#implement-spec-工作流与三类-pr-状态机)。
+- **[`handoff`](./skills/productivity/handoff/SKILL.md)**：传参调用（`/handoff <目标>`）直接生成交接文档不打断；裸调用且下一轮目标或交接去向不明确时，先问最多 1 轮极简问题（聚焦目标 + 受众/去向，附带推导出的默认推荐值，支持回复「默认」立刻生成），面向人类同事时自动省略 Agent 专属的 `suggested skills` 调用指令。
 - **[`ask-matt`](./skills/engineering/ask-matt/SKILL.md)**：同步更新路由图谱，纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`，并明确区分 `brainstorming`、`grill-me`、`grill-with-docs` 以及 `ask`、`wait-what`、`show-me` 的适用边界。
 
 ### 3. 全局中文友好度与双语自适应
@@ -137,19 +138,20 @@ PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes`
 #### Ticket PR（base = Spec 分支）
 
 - 实现 subagent 本地验证通过后创建，创建时就是 Ready，没有中途 Draft；它只等仓库要求的基线检查，不等慢速异步评审。
+- 同步 Spec 分支与推送修复一律使用普通 merge commit 和普通 `git push`（**禁止 `force push`**），保护行内评审评论锚点。
 - 基线检查通过后由合并 subagent 串行 squash 合入，状态变为 Merged；随后本地 Spec 分支 fast-forward，看板对应行更新。
 - 它身上的异步评审独立运行（排队中 → 进行中 → 已完成），不阻塞合并，只作为收口状态快照的输入。
 - 合入不会关闭工单 issue（base 不是默认分支），这些 issue 要等 Spec PR 合入默认分支时才统一关闭。
 
 #### Closing PR（base = Spec 分支）
 
-- 只有存在已核实问题（来自 `code-review` 或已完成的远端评审）时才创建，创建时就是 Ready；没有已核实问题就没有这个 PR。
-- 修复 subagent 本地验证通过后创建，由全新合并 subagent 按与 Ticket PR 相同的序列合入：只等基线检查、优先 squash、合并后快进本地 Spec 分支，最终变为 Merged。
+- 只有存在已核实问题（来自 `code-review` 或尚未记入仓库决策账本的已完成远端评审）时才创建，创建时就是 Ready；没有已核实问题就没有这个 PR。
+- 修复 subagent 本地验证通过后以普通 commit 推送创建（禁止 `force push`），由全新合并 subagent 按与 Ticket PR 相同的序列合入：只等基线检查、优先 squash、合并后快进本地 Spec 分支，最终变为 Merged。
 - 它自身的异步评审独立运行，不阻塞合并，也不计入 Spec PR 门禁，findings 留给下一轮 `/implement-spec`。
 
 #### Spec PR（base = 默认分支）
 
-- Spec 分支首个提交后，编排 agent 创建 Draft Spec PR；整个运行期它都保持 Draft 作为进度看板，随每个 Ticket PR 合入更新，收口时重写正文并贴 `code-review` 报告评论。
+- Spec 分支首个提交后，编排 agent 创建 Draft Spec PR（续跑时直接复用已有 Spec PR，不重复开 PR）；整个运行期它都保持 Draft 作为进度看板，随每个 Ticket PR 合入更新，收口时重写正文并贴 `code-review` 报告评论。
 - 门禁满足时（所有已合并 Ticket PR 的异步评审都已结束且完整覆盖，或仓库没有异步评审）转为 Ready；仍有 PR 在排队、进行中、失败或部分覆盖时保持 Draft，并逐项列出。
 - 用户决定合并后，closing keywords 在合入默认分支时统一关闭 spec 与全部子工单。
 - Spec PR 自身不评审：不等待异步评审，也不要求逐行人工评审；仓库可以按 `spec/` 前缀让评审 bot 或 CI 跳过该分支。
@@ -158,7 +160,7 @@ PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes`
 
 - 逐行评审发生在 Ticket PR 与 Closing PR；Spec PR 只是看板，不需要逐行审。
 - 只有已合并 Ticket PR 的异步评审参与 Spec PR 门禁；Closing PR 与 Spec PR 自身的异步评审都不计入。
-- 异步评审状态只检查一次，不轮询也不等待；收口时已完成的 findings 在本轮修掉，未完成评审的 findings 留给用户后续处理。
+- 异步评审状态只检查一次，不轮询也不等待；收口时已完成的 findings 在本轮核实，修复与驳回结论优先写入仓库既有决策账本（如 Spec PR 汇总评论），聚合型 summary 评论不回原已合并 Ticket PR 刷屏，仅当存在真实未解决的行内 `reviewThreads` 时才回复并分角色 Resolve（已修复与 bot 驳回 Resolve，人类驳回保持 OPEN）；未完成评审的 findings 留给用户后续处理。
 
 ### Spec PR 看板职责
 
@@ -301,12 +303,12 @@ bash scripts/link-skills.sh
 - **[ask-matt](./skills/engineering/ask-matt/SKILL.md)** `[增强]`：不知道该用哪个技能或流程时帮你做选择，作为本仓库全部 user-invoked 技能的路由器，已同步纳入 `ask`、`brainstorming`、`show-me` 与新版 `code-review`、`implement-spec`、`research`。
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**：追问式会话，在对齐方案的同时构建项目领域模型，打磨术语并就地更新 `GLOSSARY.md` 和 ADR。
 - **[triage](./skills/engineering/triage/SKILL.md)**：让外部传入的 issue 经过 triage 角色的状态机，整理成 Agent 可直接执行的工单。
-- **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)** `[增强]`：扫描代码库中的深模块加深机会，生成支持双语标签与国内静态资源加载优化的可视化 HTML 报告，再对选中的候选机会逐一追问。
+- **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)** `[增强]`：扫描代码库中的深模块加深机会（守住 YAGNI 热点主线，热点分散时优先看缺乏测试入口的高风险核心链路，删除/合并前全仓核验动态与配置引用），生成支持双语标签与国内静态资源加载优化的可视化 HTML 报告，再对选中的候选机会逐一追问。
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**：为当前仓库初始化工程技能配置（issue tracker、triage 标签、领域文档布局），每个仓库首次使用前运行一次。
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**：把当前对话整理成结构化 spec 并发布到 issue tracker（内联双语模板）。不再重复访谈，只归纳已确认的内容。
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**：把计划、spec 或对话拆成一组 tracer-bullet 工单（内联双语模板），明确声明阻塞关系，支持本地文件或 issue tracker 原生阻塞链接。
-- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的测试入口（seam）上驱动 `/tdd`，并在提交前以 `/code-review` 收尾；适合单 PR 即可评审交付的常规需求。
-- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 **Spec branch**（`spec/<slug>`）上按仓库事实源判断当前可开工的工单并并行运行实现 subagent，PR 模式细则拆入 `PR-MODE.md`：开工即以 spec 文档快照首个提交开启 Draft **Spec PR** 作为进度看板（自身不评审），逐工单 **Ticket PR** 串行合入并更新看板，收口阶段由 **Closing PR** 承载经评审的修复并经平台合并，`code-review` 报告在 Step 7 即时评论到 **Spec PR**，按已合并 **Ticket PR** 异步评审状态的单次快照门禁决定 **Spec PR** 是否 Ready；离线模式保留本地合并路径。
+- **[implement](./skills/engineering/implement/SKILL.md)**：按 spec 或工单单步实现工作，在预先约定的测试入口（seam）上驱动 `/tdd`（优先复用仓库已有实现与依赖且不削减边界校验与安全性），并在提交前以 `/code-review` 收尾、末尾附 1-2 行未检项与风险声明；适合单 PR 即可评审交付的常规需求。
+- **[implement-spec](./skills/engineering/implement-spec/SKILL.md)** `[增强]`：适合需要拆成多工单任务图并行推进的较重 spec；在单个 **Spec branch**（`spec/<slug>`）上按仓库事实源判断当前可开工的工单并并行运行实现 subagent（支持异常/歧义确认、断点续跑、复用优先编码纪律与禁止 `force push`），PR 模式细则拆入 `PR-MODE.md`：开工即以 spec 文档快照首个提交开启 Draft **Spec PR** 作为进度看板（自身不评审），逐工单 **Ticket PR** 串行合入并更新看板，收口阶段由 **Closing PR** 承载经评审的修复并经平台合并，修复与驳回结论优先写入仓库决策账本（行内 `reviewThreads` 仅在存在时回写并分角色 Resolve），`code-review` 报告在 Step 7 即时评论到 **Spec PR**，按已合并 **Ticket PR** 异步评审状态的单次快照门禁决定 **Spec PR** 是否 Ready，末尾附 1-2 行未检项与风险声明；离线模式保留本地合并路径。
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**：将超过单次会话上下文容量的大型模糊工作规划为 issue tracker 上的决策工单地图，逐个消解不确定性，直到实现路径清晰。
 - **[retro](./skills/engineering/retro/SKILL.md)**：在一次会话结束后复盘并按严重程度提出改进 Agent 环境的建议（导航指针、自动化检查、编码规范、steering 文件与工具链）。
 
@@ -330,7 +332,7 @@ bash scripts/link-skills.sh
 - **[ask](./skills/productivity/ask/SKILL.md)** `[新增]`：只读提问与方案权衡。当你追问「为什么不用 XX？」或核对选型理由时，严禁修改文件或擅自推翻当前方案，客观分析现状理由、备选方案优劣与副作用及切换成本，把拍板权留给用户（与「没听懂求补背景重讲」的 `/wait-what` 互补）。
 - **[brainstorming](./skills/productivity/brainstorming/SKILL.md)** `[新增]`：在对话中把模糊想法（代码或非代码）打磨成已批准的设计；支持固定大写字母选项作答，软件工作获批后交给 `/to-spec` 与 `/to-tickets`。
 - **[grill-me](./skills/productivity/grill-me/SKILL.md)** `[增强]`：围绕已有计划或设计持续追问直到决策树收敛；若检测到想法仍很模糊，会先建议改用 `/brainstorming`（也支持回复继续直接追问）。
-- **[handoff](./skills/productivity/handoff/SKILL.md)**：将当前会话上下文压缩为交接文档，便于另起干净会话或交给另一个 Agent 接着推进。
+- **[handoff](./skills/productivity/handoff/SKILL.md)** `[增强]`：将当前会话上下文压缩为交接文档，便于另起干净会话或交给另一个 Agent/同事接着推进；传参直出，裸调用且目标或去向不明时先问最多 1 轮极简问题（带默认推荐值），面向人类同事省略 Agent 技能指令。
 - **[show-me](./skills/productivity/show-me/SKILL.md)** `[新增]`：使用精简伪代码、调用树、组件树、浅层文件树、Mermaid 图、`diff` 草图或 `.scratch/` 下的聚焦 HTML 页面把当前讨论的流程与结构可视化讲清楚，与偏文字补背景的 `/wait-what` 互补。
 - **[teach](./skills/productivity/teach/SKILL.md)**：以当前目录作为有状态练习空间，跨多次会话系统性教授用户一项新技能或技术概念。
 - **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**：把无法独自拍板的决策整理成 Markdown 问卷（内联双语），交给唯一能回答的人异步填写或会议对齐。
