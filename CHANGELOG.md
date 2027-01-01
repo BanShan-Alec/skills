@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.5.15
+
+### Patch Changes
+
+- [`f31371c`](https://github.com/BanShan-Alec/skills/commit/f31371c22216307bfb168674670c1a2239749132) - 优化 `implement-spec`、`implement`、`improve-codebase-architecture` 与 `handoff` 四个技能并同步文档与 README（[#17](https://github.com/BanShan-Alec/skills/pull/17)）：`implement-spec` 增加异常/歧义前向确认、`spec/<slug>` 断点续跑、并行 implementer 复用优先编码纪律、禁止 `force push` 保护行内评论锚点、仓库决策账本优先 + 行内 `reviewThreads` 按需回写/分角色 Resolve（人类驳回保持 OPEN）及收尾 1-2 行未检项与风险声明；`implement` 补充轻量复用纪律（不削减校验/错误处理/安全性）与收尾未检项/风险声明，同时保持 `codebase-design` 纯词汇表定位不动；`improve-codebase-architecture` 守住 YAGNI 热点主线，热点分散时优先关注缺乏测试入口的高风险核心链路，并在建议删除/合并前全仓核验配置与动态/字符串引用；`handoff` 新增裸调用按需单轮澄清（聚焦目标 + 受众/去向，附默认推荐值），面向人类同事省略 Agent 技能指令。
+
 ## 1.5.14
 
 ### Patch Changes
