@@ -4,7 +4,7 @@
 
 It never changes the code. The whole run produces a conversation and one HTML file in your OS temp directory. You do the refactor later, in a separate [session](https://www.aihero.dev/ai-coding-dictionary/session), through the normal build flow. This makes it a survey, not a refactoring tool, so you can run it on a codebase you are not ready to touch yet.
 
-Two filters stop the report from becoming generic cleanup advice. First, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card. Second, unless you point it at a specific area, it reads recent commit history first and focuses the scan on paths that change often. A deepening in code that nobody touches is a refactor that never pays back.
+Two filters stop the report from becoming generic cleanup advice. First, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card, and before suggesting a module or symbol be deleted or collapsed, the explorer greps the whole repo (including tests, fixtures, configs, and dynamic/string references) to avoid false positives. Second, unless you point it at a specific area, it reads recent commit history first and focuses the scan on paths that change often (falling back to high-risk core paths that lack clean testing seams when history is scattered). A deepening in code that nobody touches is a refactor that never pays back.
 
 ## When to reach for it
 

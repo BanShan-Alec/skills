@@ -26,16 +26,18 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 ## Steps
 
-1. Read the spec, tickets, issue tracker configuration, and repository conventions (`AGENTS.md`, `CONTRIBUTING.md`, or relevant repo skills) to capture the static task graph and settle the run mode (**PR mode** or **local mode**). In **PR mode**, read [`PR-MODE.md`](PR-MODE.md) now; it is the single source of truth for all PR-mode rules.
+1. Read the spec, tickets, issue tracker configuration, and repository conventions (`AGENTS.md`, `CONTRIBUTING.md`, or relevant repo skills) to capture the static task graph and settle the run mode (**PR mode** or **local mode**). In **PR mode**, read [`PR-MODE.md`](PR-MODE.md) now; it is the single source of truth for all PR-mode rules. Check whether the **Spec branch** `spec/<slug>` (and, in **PR mode**, its **Spec PR**) already exists to determine whether this is a fresh run or a resume. Before creating branches, pushing, or opening/merging PRs, summarize the plan in 2-3 lines (run mode, fresh run vs resume, landed vs ready **frontier** tickets, and whether remote PR actions will run) and wait for user confirmation (skip waiting if the user explicitly asked to proceed directly).
 
 2. (optional) Use a fresh **exploration subagent** to conduct any exploration required by the tickets: relevant codebase files or external documentation. Ensure it can save files; it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
-3. Create the **Spec branch** named `spec/<slug>` (slug derived from the spec title in kebab-case ASCII), with the spec document snapshot as its first commit at `.agents/specs/<slug>/spec.md`. In **PR mode**, publish the branch and open the single draft **Spec PR** per `PR-MODE.md`.
+3. Prepare the **Spec branch** named `spec/<slug>` (slug derived from the spec title in kebab-case ASCII):
+   - **Fresh run**: create `spec/<slug>` with the spec document snapshot as its first commit at `.agents/specs/<slug>/spec.md`. In **PR mode**, publish the branch and open the single draft **Spec PR** per `PR-MODE.md`.
+   - **Resume** (`spec/<slug>` already exists locally or on the remote): switch to and sync the existing **Spec branch** without recreating it or duplicating the spec snapshot commit; in **PR mode**, reuse the existing **Spec PR** (or open one initialized from landed tickets if missing). Compute the remaining ready **frontier** from the static blocking graph and `git log`; if every ticket has already landed, skip Steps 4-6 and proceed directly to Step 7.
 
 4. For each ticket on the ready **frontier**, launch a fresh **implementer subagent** in its own worktree on its own branch. Match task instructions to the conversation language (if conversing in Chinese, instruct and communicate in Chinese). Each implementer subagent:
    - confirms its worktree is based on the **Spec branch** before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the ticket;
-   - merges the **Spec branch** tip into its own branch and confirms local verification passes;
+   - merges the **Spec branch** tip into its own branch (normal merge commit, no force push) and confirms local verification passes;
    - in **local mode**, includes its ticket ID (for example `#<n>`) in its commit message so landed tickets stay verifiable from `git log`;
    - in **PR mode**, opens its **Ticket PR** per `PR-MODE.md`.
 
@@ -45,10 +47,12 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. Recompute the ready **frontier** from the static blocking graph and landed tickets on the **Spec branch**. Kick off fresh **implementer subagents** for newly unblocked tickets to maintain maximum concurrency.
 
-7. Once all tickets have landed on the **Spec branch**, call the Skill tool with `code-review` on the **Spec branch**. In **PR mode**, check the current asynchronous remote review status of merged **Ticket PRs** once, post the `code-review` reports to the **Spec PR**, and land verified fixes through a **Closing PR**, all per `PR-MODE.md`. If there are verified issues to fix, fix all of them in a single fresh **implementer subagent** and confirm local verification passes before landing the fix on the **Spec branch**. If there are no verified issues, skip the fix subagent.
+7. Once all tickets have landed on the **Spec branch**, call the Skill tool with `code-review` on the **Spec branch**. In **PR mode**, collect unresolved asynchronous remote review findings on merged **Ticket PRs**, post the `code-review` reports to the **Spec PR**, land verified fixes through a **Closing PR**, reply to and resolve handled review threads, and check the current asynchronous remote review status once, all per `PR-MODE.md`. If there are verified issues to fix, fix all of them in a single fresh **implementer subagent** and confirm local verification passes before landing the fix on the **Spec branch**. If there are no verified issues, skip the fix subagent (in **PR mode**, still reply to and resolve dismissed bot threads and reply to dismissed human threads per `PR-MODE.md`).
 
 8. Close out the run:
    - in **PR mode**, finalize the **Spec PR** per `PR-MODE.md`;
    - in **local mode**, resolve each ticket the way the issue tracker closes work, and report the **Spec branch**.
+
+   End your final report with 1-2 lines stating what was not checked (skipped checks, unfinished asynchronous reviews, or unverified environments) and any known risks the user should know about.
 
 9. Clean up all **implementer subagent** worktrees.

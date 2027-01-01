@@ -123,12 +123,12 @@ PR 模式由 `docs/agents/issue-tracker.md` 里的 `Close work through PRs: yes`
 
 ### 核心流程概览
 
-1. **读 spec 和工单，确定 PR 模式或本地模式**：编排 agent 读 spec、工单和仓库约定，确定运行模式；PR 模式下加载 `PR-MODE.md`。
-2. **建 Spec 分支并开 Draft Spec PR**：编排 agent 创建 `spec/<slug>` 分支，首个提交是 spec 文档快照 `.agents/specs/<slug>/spec.md`；PR 模式下随即推送分支并开 Draft Spec PR。
-3. **并行实现当前可开工的工单**：所有阻塞工单都已合入的工单，就是当前可开工的工单；编排 agent 给每张这样的工单派一个全新 subagent，在独立 worktree 里走 `/tdd`，同步 Spec 分支 tip 并完成本地验证后开 Ready Ticket PR。
-4. **逐个合并 Ticket PR**：每个 Ticket PR 由一个全新 subagent 串行合入 Spec 分支；每次合并后快进本地 Spec 分支，并更新 Spec PR 看板对应行。
-5. **统一跑 `/code-review` 并修问题**：全部工单落地后，编排 agent 在 Spec 分支跑一次 `/code-review`，报告立刻评论到 Spec PR；核实过的 findings 交给一个全新修复 subagent，PR 模式下经 Closing PR 合入。
-6. **检查异步评审状态，决定 Spec PR 是否 Ready**：收口修复落地后，编排 agent 对所有已合并 Ticket PR 的异步远端评审（Asynchronous remote review）状态只检查一次，按门禁（Spec PR 能否转 Ready 的条件）决定 Spec PR 转 Ready 还是保持 Draft。本地模式到 Spec 分支就结束。
+1. **读 spec 和工单，确认执行计划**：编排 agent 读 spec、工单和仓库约定，确定 PR 模式或本地模式（PR 模式下加载 `PR-MODE.md`），并检查 `spec/<slug>` 与 Spec PR 是否已存在（判断新跑还是续跑）；动远端前用 2-3 行摘要确认运行模式、新跑/续跑状态与首批就绪工单，等用户放行（若用户已明示直接执行则跳过等待）。
+2. **准备 Spec 分支与 Draft Spec PR（支持断点续跑）**：新跑时创建 `spec/<slug>` 分支并以 `.agents/specs/<slug>/spec.md` 为首个提交，PR 模式下立即推送并开 Draft Spec PR；续跑时直接复用已有 Spec 分支与 Spec PR，跳过建分支与首提交，若全部工单已合入则直接跳至第 5 步收口。
+3. **并行实现当前可开工的工单**：所有阻塞工单都已合入的工单，就是当前可开工的工单；编排 agent 给每张这样的工单派一个全新 subagent，在独立 worktree 里走 `/tdd`，用普通 merge 提交同步 Spec 分支 tip（禁止 `force push`，保护行内评论锚点）并完成本地验证后开 Ready Ticket PR。
+4. **逐个合并 Ticket PR**：每个 Ticket PR 由一个全新 subagent 串行合入 Spec 分支（冲突同步同样禁止 rebase / force push）；每次合并后快进本地 Spec 分支，并更新 Spec PR 看板对应行。
+5. **统一跑 `/code-review`、修问题并回写评审线程**：全部工单落地后，编排 agent 在 Spec 分支跑一次 `/code-review` 并仅收集已合并 Ticket PR（及续跑时前序 Closing PR）上未 Resolve 的异步评审线程；报告立刻评论到 Spec PR，核实后的问题由一个全新修复 subagent 经 Closing PR 合入；随后回写每条已处理线程（已修复项回复 Closing PR 与 commit 并 Resolve；驳回项附代码/spec 依据，bot 线程直接 Resolve，**人类线程保持 OPEN**），把 PR 线程本身作为跨会话持久化决策账本。
+6. **检查异步评审状态，决定 Spec PR 是否 Ready**：收口修复与线程回写完成后，编排 agent 对所有已合并 Ticket PR 的异步远端评审（Asynchronous remote review）状态只检查一次，按门禁（Spec PR 能否转 Ready 的条件）决定 Spec PR 转 Ready 还是保持 Draft。本地模式到 Spec 分支就结束。
 
 ### 三类 PR 状态机
 
